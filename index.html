@@ -1,0 +1,2949 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deutsch Abenteuer – A1</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #f5c842;
+    --gold-dark: #d4a017;
+    --blue: #2563eb;
+    --blue-light: #dbeafe;
+    --green: #16a34a;
+    --green-light: #dcfce7;
+    --red: #dc2626;
+    --red-light: #fee2e2;
+    --purple: #7c3aed;
+    --purple-light: #ede9fe;
+    --orange: #ea580c;
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card2: #273549;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #334155;
+    --radius: 16px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== SCREEN SYSTEM ===== */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ===== START SCREEN ===== */
+  #screen-start {
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at 60% 30%, #1e3a5f 0%, #0f172a 70%);
+    padding: 24px;
+    text-align: center;
+  }
+  .start-logo {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(2.4rem, 8vw, 4rem);
+    color: var(--gold);
+    text-shadow: 0 0 40px rgba(245,200,66,0.4);
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+  .start-subtitle {
+    color: var(--text-muted);
+    font-size: 1rem;
+    margin-bottom: 32px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .start-hero {
+    font-size: clamp(4rem, 15vw, 7rem);
+    margin-bottom: 24px;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  .start-desc {
+    max-width: 420px;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 36px;
+  }
+  .start-desc strong { color: var(--text); }
+  .name-input-wrap {
+    width: 100%;
+    max-width: 340px;
+    margin-bottom: 20px;
+  }
+  .name-input-wrap label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .name-input-wrap input {
+    width: 100%;
+    padding: 14px 18px;
+    background: var(--card2);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .name-input-wrap input:focus { border-color: var(--gold); }
+  .btn-start {
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    color: #0f172a;
+    border: none;
+    border-radius: var(--radius);
+    padding: 16px 48px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.3rem;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 20px rgba(245,200,66,0.35);
+  }
+  .btn-start:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(245,200,66,0.5); }
+  .btn-start:active { transform: scale(0.97); }
+
+  /* ===== CHAPTER SELECT ===== */
+  #screen-chapters {
+    background: var(--bg);
+    padding: 24px 16px 40px;
+  }
+  .chapters-header {
+    text-align: center;
+    padding: 16px 0 28px;
+  }
+  .chapters-header h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.8rem;
+    color: var(--gold);
+  }
+  .player-stats {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .stat-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card2);
+    border-radius: 50px;
+    padding: 6px 14px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    border: 1px solid var(--border);
+  }
+  .stat-badge .icon { font-size: 1.1rem; }
+  .stat-badge.xp { color: var(--gold); }
+  .stat-badge.level { color: var(--purple); }
+  .chapters-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 14px;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+  .chapter-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 14px;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .chapter-card:hover:not(.locked) { transform: translateY(-3px); box-shadow: var(--shadow); }
+  .chapter-card.unlocked { border-color: var(--blue); }
+  .chapter-card.completed { border-color: var(--green); }
+  .chapter-card.locked { opacity: 0.45; cursor: not-allowed; }
+  .chapter-card .ch-emoji { font-size: 2rem; margin-bottom: 8px; display: block; }
+  .chapter-card .ch-num {
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+  }
+  .chapter-card .ch-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--text);
+    margin: 4px 0;
+    line-height: 1.3;
+  }
+  .chapter-card .ch-topic {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+  .ch-badge {
+    position: absolute;
+    top: 8px; right: 8px;
+    font-size: 0.8rem;
+  }
+  .overall-progress {
+    max-width: 860px;
+    margin: 0 auto 20px;
+  }
+  .overall-progress p {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+  .progress-bar-wrap {
+    background: var(--card2);
+    border-radius: 99px;
+    height: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue), var(--purple));
+    border-radius: 99px;
+    transition: width 0.8s cubic-bezier(.34,1.56,.64,1);
+  }
+
+  /* ===== GAME SCREEN ===== */
+  #screen-game {
+    background: var(--bg);
+    padding: 0;
+    flex-direction: column;
+  }
+  .game-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    gap: 10px;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 10px; }
+  .btn-back {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text-muted);
+    padding: 7px 12px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .btn-back:hover { color: var(--text); border-color: var(--text-muted); }
+  .ch-label {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--gold);
+  }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .xp-display {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--gold);
+  }
+  .hearts-display { display: flex; gap: 3px; font-size: 1.1rem; }
+  .step-progress {
+    padding: 8px 16px 0;
+    background: var(--card);
+  }
+  .step-bar-wrap {
+    background: var(--card2);
+    border-radius: 99px;
+    height: 6px;
+    overflow: hidden;
+  }
+  .step-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--orange));
+    border-radius: 99px;
+    transition: width 0.5s ease;
+  }
+  .step-label {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    text-align: right;
+    margin-top: 4px;
+    padding-bottom: 8px;
+    font-weight: 700;
+  }
+
+  /* ===== SCENE / STEP AREA ===== */
+  .scene-area {
+    flex: 1;
+    padding: 20px 16px 100px;
+    max-width: 680px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  /* Dialogue bubble */
+  .dialogue-scene { display: flex; flex-direction: column; gap: 16px; }
+  .npc-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+  }
+  .npc-avatar {
+    font-size: 2.6rem;
+    min-width: 52px;
+    text-align: center;
+    animation: pop 0.4s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes pop {
+    from { transform: scale(0.6); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .bubble {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 18px 18px 18px 4px;
+    padding: 14px 18px;
+    max-width: 85%;
+    line-height: 1.6;
+    font-size: 1rem;
+    font-weight: 600;
+    animation: slideIn 0.35s ease;
+    position: relative;
+  }
+  .bubble.player {
+    background: linear-gradient(135deg, #1d3d6b, #1e3a5f);
+    border-color: #2563eb44;
+    border-radius: 18px 18px 4px 18px;
+    margin-left: auto;
+  }
+  @keyframes slideIn {
+    from { transform: translateY(10px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .bubble .npc-name {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  .vocab-highlight {
+    background: rgba(245,200,66,0.15);
+    border-bottom: 2px solid var(--gold);
+    border-radius: 3px;
+    cursor: pointer;
+    padding: 0 2px;
+    transition: background 0.15s;
+  }
+  .vocab-highlight:hover { background: rgba(245,200,66,0.3); }
+  .vocab-tooltip {
+    background: var(--card);
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-top: 6px;
+    display: none;
+    animation: fadeIn 0.2s;
+  }
+  .vocab-tooltip.show { display: block; }
+  @keyframes fadeIn { from { opacity:0 } to { opacity:1 } }
+
+  /* Scene narration */
+  .narration {
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-style: italic;
+    padding: 8px 0;
+    font-weight: 600;
+  }
+
+  /* Scene image / illustration box */
+  .scene-illustration {
+    background: linear-gradient(135deg, var(--card2), var(--card));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .scene-illustration .big-emoji { font-size: 4rem; display: block; margin-bottom: 8px; }
+  .scene-illustration h3 { font-family: 'Fredoka One', cursive; font-size: 1.3rem; color: var(--gold); margin-bottom: 4px; }
+  .scene-illustration p { font-size: 0.88rem; color: var(--text-muted); }
+
+  /* Vocabulary list */
+  .vocab-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .vocab-item {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .vocab-item:hover { border-color: var(--gold); transform: translateY(-1px); }
+  .vocab-item.flipped { border-color: var(--gold); background: #1a2a1a; }
+  .vocab-item .word { font-size: 1rem; font-weight: 800; color: var(--text); }
+  .vocab-item .hint { font-size: 0.78rem; color: var(--text-muted); margin-top: 3px; display: none; }
+  .vocab-item.flipped .hint { display: block; }
+  .vocab-item .article { font-size: 0.72rem; font-weight: 800; color: var(--gold); }
+
+  /* Exercise area */
+  .exercise-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    animation: slideIn 0.3s ease;
+  }
+  .exercise-card .ex-type {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--purple);
+    margin-bottom: 8px;
+  }
+  .exercise-card .ex-question {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+  .exercise-card .ex-question .fill-blank {
+    display: inline-block;
+    border-bottom: 3px solid var(--gold);
+    min-width: 80px;
+    color: var(--gold);
+    font-weight: 800;
+    padding: 0 4px;
+  }
+
+  /* MC Options */
+  .mc-options { display: flex; flex-direction: column; gap: 10px; }
+  .mc-option {
+    background: var(--card2);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 16px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-align: left;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  }
+  .mc-option:hover:not(:disabled) { border-color: var(--blue); transform: translateX(3px); }
+  .mc-option.correct { border-color: var(--green) !important; background: var(--green-light) !important; color: #14532d !important; }
+  .mc-option.wrong { border-color: var(--red) !important; background: var(--red-light) !important; color: #7f1d1d !important; }
+  .mc-option:disabled { cursor: not-allowed; }
+
+  /* Fill input */
+  .fill-input-wrap { display: flex; gap: 10px; }
+  .fill-input {
+    flex: 1;
+    padding: 12px 16px;
+    background: var(--card2);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .fill-input:focus { border-color: var(--gold); }
+  .fill-input.correct { border-color: var(--green); background: #0d2d1a; }
+  .fill-input.wrong { border-color: var(--red); background: #2d0d0d; }
+  .btn-check {
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-check:hover { background: #1d4ed8; }
+
+  /* Feedback */
+  .feedback-box {
+    margin-top: 14px;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-weight: 700;
+    font-size: 0.92rem;
+    display: none;
+    animation: pop 0.3s ease;
+  }
+  .feedback-box.show { display: flex; align-items: flex-start; gap: 10px; }
+  .feedback-box.correct { background: var(--green-light); color: #14532d; border: 1px solid var(--green); }
+  .feedback-box.wrong { background: var(--red-light); color: #7f1d1d; border: 1px solid var(--red); }
+  .feedback-box .fb-icon { font-size: 1.3rem; }
+
+  /* Continue button */
+  .btn-continue {
+    display: block;
+    width: 100%;
+    margin-top: 18px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    color: #0f172a;
+    border: none;
+    border-radius: var(--radius);
+    padding: 15px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 16px rgba(245,200,66,0.3);
+  }
+  .btn-continue:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(245,200,66,0.45); }
+  .btn-continue:active { transform: scale(0.98); }
+
+  /* Grammar info card */
+  .grammar-card {
+    background: linear-gradient(135deg, #1a1f3a, #161d35);
+    border: 1px solid #3a4a7a;
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .grammar-card h3 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.15rem;
+    color: var(--purple);
+    margin-bottom: 12px;
+  }
+  .grammar-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+  .grammar-table th {
+    background: var(--card2);
+    color: var(--text-muted);
+    padding: 8px 12px;
+    text-align: left;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .grammar-table td {
+    padding: 8px 12px;
+    border-top: 1px solid var(--border);
+    font-weight: 700;
+  }
+  .grammar-table .highlight { color: var(--gold); }
+  .grammar-tip {
+    margin-top: 12px;
+    background: rgba(124,58,237,0.15);
+    border-left: 3px solid var(--purple);
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .grammar-tip strong { color: var(--text); }
+
+  /* ===== CHAPTER COMPLETE ===== */
+  #screen-complete {
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at 50% 40%, #1a2a0a, #0f172a);
+    padding: 24px;
+    text-align: center;
+  }
+  .complete-emoji {
+    font-size: 5rem;
+    animation: bounce 0.6s cubic-bezier(.34,1.56,.64,1);
+    display: block;
+    margin-bottom: 16px;
+  }
+  @keyframes bounce {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .complete-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.2rem;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+  .complete-subtitle {
+    color: var(--text-muted);
+    font-size: 1rem;
+    margin-bottom: 28px;
+    font-weight: 600;
+  }
+  .xp-earned {
+    background: var(--card2);
+    border: 2px solid var(--gold);
+    border-radius: var(--radius);
+    padding: 16px 32px;
+    margin-bottom: 24px;
+    display: inline-block;
+  }
+  .xp-earned p { font-size: 0.8rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+  .xp-earned .xp-num { font-family: 'Fredoka One', cursive; font-size: 2.8rem; color: var(--gold); }
+  .stars-row { font-size: 2rem; margin-bottom: 24px; letter-spacing: 4px; }
+  .btn-next-ch {
+    background: linear-gradient(135deg, var(--green), #15803d);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    padding: 15px 40px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.2rem;
+    cursor: pointer;
+    margin-bottom: 12px;
+    display: block;
+    width: 100%;
+    max-width: 300px;
+    transition: transform 0.15s;
+  }
+  .btn-next-ch:hover { transform: translateY(-2px); }
+  .btn-to-map {
+    background: var(--card2);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 40px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    cursor: pointer;
+    display: block;
+    width: 100%;
+    max-width: 300px;
+    transition: color 0.15s;
+  }
+  .btn-to-map:hover { color: var(--text); }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 12px 24px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    z-index: 9999;
+    transition: transform 0.4s cubic-bezier(.34,1.56,.64,1);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.xp { border-color: var(--gold); color: var(--gold); }
+
+  /* ===== XP ANIMATION ===== */
+  .xp-pop {
+    position: fixed;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.4rem;
+    color: var(--gold);
+    pointer-events: none;
+    z-index: 9999;
+    animation: xpFloat 1.2s forwards;
+  }
+  @keyframes xpFloat {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-80px) scale(1.3); }
+  }
+
+  /* ===== DIALOGUE CHOICES ===== */
+  .choice-options { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+  .choice-btn {
+    background: var(--card2);
+    border: 2px solid var(--blue);
+    border-radius: 12px;
+    padding: 12px 16px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    text-align: left;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .choice-btn:hover { background: #1d3a6b; transform: translateX(4px); }
+  .choice-btn:before { content: '→ '; color: var(--gold); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 480px) {
+    .vocab-list { grid-template-columns: 1fr; }
+    .chapters-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .chapter-card { padding: 12px 8px; }
+    .chapter-card .ch-emoji { font-size: 1.6rem; }
+    .chapter-card .ch-title { font-size: 0.75rem; }
+    .chapter-card .ch-topic { display: none; }
+  }
+
+  /* Konfetti animation */
+  .konfetti-wrap {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 0;
+    pointer-events: none;
+    z-index: 9998;
+  }
+  .konfetti-piece {
+    position: absolute;
+    width: 10px; height: 14px;
+    border-radius: 3px;
+    opacity: 0;
+    animation: konfetti-fall 2s ease-in forwards;
+  }
+  @keyframes konfetti-fall {
+    0% { opacity: 1; transform: translateY(-20px) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(100vh) rotate(720deg); }
+  }
+
+  .section-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .matching-pairs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .match-btn {
+    background: var(--card2);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    text-align: center;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .match-btn.selected { border-color: var(--gold); background: rgba(245,200,66,0.1); }
+  .match-btn.matched { border-color: var(--green); background: var(--green-light); color: #14532d; cursor: default; }
+  .match-btn.wrong-match { border-color: var(--red); animation: shake 0.4s ease; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== START SCREEN ===== -->
+<div id="screen-start" class="screen active">
+  <div class="start-hero">🇩🇪</div>
+  <div class="start-logo">Deutsch Abenteuer</div>
+  <div class="start-subtitle">A1 Sprachlernspiel</div>
+  <div class="start-desc">
+    Lerne Deutsch durch spannende <strong>Geschichten und Abenteuer</strong>. Triff neue Leute, löse Aufgaben und werde ein Deutschprofi!
+  </div>
+  <div class="name-input-wrap">
+    <label>Dein Name</label>
+    <input type="text" id="player-name-input" placeholder="Wie heißt du?" maxlength="20" />
+  </div>
+  <button class="btn-start" onclick="startGame()">Spiel starten ▶</button>
+</div>
+
+<!-- ===== CHAPTER SELECT ===== -->
+<div id="screen-chapters" class="screen">
+  <div class="chapters-header">
+    <h2>🗺️ Lernkarte</h2>
+    <div class="player-stats">
+      <div class="stat-badge xp"><span class="icon">⭐</span> <span id="total-xp-display">0</span> XP</div>
+      <div class="stat-badge level"><span class="icon">🎓</span> Niveau: <span id="level-display">A1.1</span></div>
+    </div>
+  </div>
+  <div class="overall-progress" style="max-width:860px;margin:0 auto 20px;padding:0 8px;">
+    <p>Gesamtfortschritt: <span id="progress-pct">0</span>%</p>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="overall-bar" style="width:0%"></div>
+    </div>
+  </div>
+  <div class="chapters-grid" id="chapters-grid"></div>
+</div>
+
+<!-- ===== GAME SCREEN ===== -->
+<div id="screen-game" class="screen">
+  <div class="game-topbar">
+    <div class="topbar-left">
+      <button class="btn-back" onclick="goToChapters()">← Karte</button>
+      <span class="ch-label" id="current-ch-label">Kapitel 1</span>
+    </div>
+    <div class="topbar-right">
+      <div class="xp-display">⭐ <span id="game-xp">0</span></div>
+      <div class="hearts-display" id="hearts-display"></div>
+    </div>
+  </div>
+  <div class="step-progress">
+    <div class="step-bar-wrap">
+      <div class="step-bar-fill" id="step-bar" style="width:0%"></div>
+    </div>
+    <div class="step-label" id="step-label">Schritt 1 / 1</div>
+  </div>
+  <div class="scene-area" id="scene-area"></div>
+</div>
+
+<!-- ===== COMPLETE SCREEN ===== -->
+<div id="screen-complete" class="screen">
+  <span class="complete-emoji">🎉</span>
+  <div class="complete-title">Kapitel abgeschlossen!</div>
+  <div class="complete-subtitle" id="complete-subtitle">Gut gemacht!</div>
+  <div class="stars-row" id="complete-stars">⭐⭐⭐</div>
+  <div class="xp-earned">
+    <p>Verdiente XP</p>
+    <div class="xp-num" id="complete-xp">+100</div>
+  </div>
+  <button class="btn-next-ch" id="btn-next-ch" onclick="goToNextChapter()">Nächstes Kapitel →</button>
+  <button class="btn-to-map" onclick="goToChapters()">Zurück zur Karte</button>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+<div class="konfetti-wrap" id="konfetti-wrap"></div>
+
+<script>
+// ============================================================
+// GAME STATE
+// ============================================================
+const GS = {
+  playerName: 'Spieler',
+  totalXP: 0,
+  currentChapter: 0,
+  currentStep: 0,
+  hearts: 3,
+  chapterXP: 0,
+  completedChapters: JSON.parse(localStorage.getItem('da_completed') || '[]'),
+  totalXPSaved: parseInt(localStorage.getItem('da_xp') || '0'),
+};
+GS.totalXP = GS.totalXPSaved;
+
+function saveProgress() {
+  localStorage.setItem('da_completed', JSON.stringify(GS.completedChapters));
+  localStorage.setItem('da_xp', GS.totalXP);
+}
+
+// ============================================================
+// ALL CHAPTERS DATA
+// ============================================================
+const CHAPTERS = [
+  // ─── KAPITEL 1: Vorstellung & Begrüßung ───
+  {
+    id: 1, title: 'Hallo Berlin!', emoji: '👋',
+    topic: 'Begrüßung', xpReward: 100,
+    steps: [
+      {
+        type: 'scene',
+        illustration: { emoji: '✈️', title: 'Berlin Hauptbahnhof', desc: 'Du bist neu in Deutschland. Du stehst am Bahnhof.' }
+      },
+      {
+        type: 'dialogue',
+        npc: { name: 'Maria', emoji: '👩' },
+        text: 'Hallo! Ich bin <span class="vocab-highlight" data-tip="Name = der Name (Eigenname)">Maria</span>. Wie heißt du?',
+      },
+      {
+        type: 'choice',
+        prompt: 'Was sagst du?',
+        choices: [
+          { text: 'Guten Morgen, ich schlafe.', correct: false, feedback: 'Das passt hier nicht. Stelle dich vor!' },
+          { text: 'Hallo! Ich heiße [Name]. Ich komme aus der Türkei.', correct: true, feedback: 'Super! Das ist eine perfekte Vorstellung!' },
+          { text: 'Nein, danke!', correct: false, feedback: 'Das ist eine Antwort auf ein Angebot, nicht auf eine Vorstellung.' },
+        ]
+      },
+      {
+        type: 'dialogue',
+        npc: { name: 'Maria', emoji: '👩' },
+        text: 'Schön, dich kennenzulernen! Woher <span class="vocab-highlight" data-tip="kommen = herkommen, woher = aus welchem Land?">kommst</span> du?',
+      },
+      {
+        type: 'grammar',
+        title: 'Personalpronomen & Verbkonjugation',
+        table: {
+          headers: ['Pronomen', 'sein', 'heißen', 'kommen'],
+          rows: [
+            ['ich', 'bin', 'heiße', 'komme'],
+            ['du', 'bist', 'heißt', 'kommst'],
+            ['er/sie/es', 'ist', 'heißt', 'kommt'],
+            ['wir', 'sind', 'heißen', 'kommen'],
+            ['ihr', 'seid', 'heißt', 'kommt'],
+            ['sie/Sie', 'sind', 'heißen', 'kommen'],
+          ]
+        },
+        tip: '<strong>Merke:</strong> „ich heiße" = mein Name ist. „du heißt" = dein Name ist.'
+      },
+      {
+        type: 'mc',
+        question: 'Wie sagt man: "Mein Name ist Thomas"?',
+        options: ['Du heißt Thomas.', 'Ich heiße Thomas.', 'Er ist Thomas.', 'Wir heißen Thomas.'],
+        correct: 1,
+        correctFeedback: 'Richtig! „Ich heiße Thomas" = mein Name ist Thomas.',
+        wrongFeedback: 'Nicht ganz. Für „mein Name" benutze ich „ich".'
+      },
+      {
+        type: 'fill',
+        question: 'Ergänze: „_____ kommst du?" (Fragewort)',
+        answer: 'woher',
+        hint: 'Woher = aus welchem Land/welcher Stadt?',
+        correctFeedback: 'Perfekt! „Woher kommst du?" fragt nach dem Herkunftsort.',
+        wrongFeedback: 'Das Fragewort für den Herkunftsort ist: woher'
+      },
+      {
+        type: 'vocab',
+        title: 'Begrüßungen – Klicke auf ein Wort!',
+        items: [
+          { word: 'Hallo', article: '', hint: 'Informelle Begrüßung (informell)' },
+          { word: 'Guten Morgen', article: '', hint: 'Begrüßung am Morgen (6–12 Uhr)' },
+          { word: 'Guten Tag', article: '', hint: 'Begrüßung am Mittag (12–18 Uhr)' },
+          { word: 'Auf Wiedersehen', article: '', hint: 'Formeller Abschied' },
+          { word: 'Tschüss', article: '', hint: 'Informeller Abschied' },
+          { word: 'Bitte', article: '', hint: 'please / bitte schön' },
+        ]
+      },
+      {
+        type: 'mc',
+        question: 'Maria sagt "Auf Wiedersehen". Was bedeutet das?',
+        options: ['Hallo!', 'Wie geht es dir?', 'Tschüss / Auf Wiedersehen', 'Danke schön!'],
+        correct: 2,
+        correctFeedback: '✓ Richtig! „Auf Wiedersehen" ist ein formeller Abschied.',
+        wrongFeedback: '„Auf Wiedersehen" ist ein Abschied – man sagt das, wenn man geht.'
+      },
+    ]
+  },
+
+  // ─── KAPITEL 2: Alphabet & Zahlen ───
+  {
+    id: 2, title: 'Buchstaben & Zahlen', emoji: '🔤',
+    topic: 'Alphabet / Zahlen', xpReward: 100,
+    steps: [
+      {
+        type: 'scene',
+        illustration: { emoji: '📚', title: 'Deutschkurs', desc: 'Du besuchst deinen ersten Deutschkurs.' }
+      },
+      {
+        type: 'dialogue',
+        npc: { name: 'Lehrer Klaus', emoji: '👨‍🏫' },
+        text: 'Guten Morgen alle! Heute lernen wir das <span class="vocab-highlight" data-tip="das Alphabet = alle Buchstaben der Sprache">Alphabet</span> und die <span class="vocab-highlight" data-tip="die Zahlen (Plural) = 1, 2, 3, 4 ...">Zahlen</span>!'
+      },
+      {
+        type: 'vocab',
+        title: 'Besondere deutsche Buchstaben',
+        items: [
+          { word: 'Ä ä', article: '', hint: 'Umlaut: klingt wie „e" in „Bär"' },
+          { word: 'Ö ö', article: '', hint: 'Umlaut: klingt wie „ö" in „schön"' },
+          { word: 'Ü ü', article: '', hint: 'Umlaut: klingt wie „ü" in „über"' },
+          { word: 'ß (Eszett)', article: '', hint: 'Doppel-S: z.B. „Straße", „heißen"' },
+          { word: 'CH', article: '', hint: '„ich" = weiches ch / „Buch" = hartes ch' },
+          { word: 'SP / ST', article: '', hint: 'am Wortanfang: „schp", „scht"' },
+        ]
+      },
+      {
+        type: 'mc',
+        question: 'Welches Wort hat einen Umlaut?',
+        options: ['Haus', 'Mutter', 'schön', 'Brot'],
+        correct: 2,
+        correctFeedback: 'Richtig! „schön" hat den Umlaut „ö".',
+        wrongFeedback: 'Umlaute sind: ä, ö, ü. „schön" hat ein ö.'
+      },
+      {
+        type: 'grammar',
+        title: 'Zahlen 1–20',
+        table: {
+          headers: ['Zahl', 'Deutsch', 'Zahl', 'Deutsch'],
+          rows: [
+            ['1', 'eins', '11', 'elf'],
+            ['2', 'zwei', '12', 'zwölf'],
+            ['3', 'drei', '13', 'dreizehn'],
+            ['4', 'vier', '14', 'vierzehn'],
+            ['5', 'fünf', '15', 'fünfzehn'],
+            ['6', 'sechs', '16', 'sechzehn'],
+            ['7', 'sieben', '17', 'siebzehn'],
+            ['8', 'acht', '18', 'achtzehn'],
+            ['9', 'neun', '19', 'neunzehn'],
+            ['10', 'zehn', '20', 'zwanzig'],
+          ]
+        },
+        tip: '<strong>Tipp:</strong> 13–19: Grundzahl + „zehn" (z.B. drei+zehn = dreizehn)'
+      },
+      {
+        type: 'fill',
+        question: 'Wie schreibt man die Zahl 15?',
+        answer: 'fünfzehn',
+        hint: 'fünf + zehn = ?',
+        correctFeedback: 'Wunderbar! 15 = fünfzehn',
+        wrongFeedback: 'Die richtige Antwort ist: fünfzehn (fünf + zehn)'
+      },
+      {
+        type: 'mc',
+        question: 'Lehrer Klaus fragt: „Wie alt bist du?" Was antwortest du? (Du bist 22 Jahre alt)',
+        options: ['Ich habe 22.', 'Ich bin 22 Jahre alt.', 'Mir sind 22.', 'Du bist 22.'],
+        correct: 1,
+        correctFeedback: 'Perfekt! „Ich bin ... Jahre alt." ist die richtige Struktur.',
+        wrongFeedback: 'Auf Deutsch: „Ich BIN ... Jahre alt." (nicht „haben")'
+      },
+    ]
+  },
+
+  // ─── KAPITEL 3: Länder & Sprachen ───
+  {
+    id: 3, title: 'Länder & Sprachen', emoji: '🌍',
+    topic: 'Herkunft / Sprachen', xpReward: 110,
+    steps: [
+      {
+        type: 'scene',
+        illustration: { emoji: '🌍', title: 'Internationaler Kurs', desc: 'Im Kurs gibt es Teilnehmer aus vielen Ländern.' }
+      },
+      {
+        type: 'dialogue',
+        npc: { name: 'Sofia', emoji: '👩‍🦱' },
+        text: 'Ich <span class="vocab-highlight" data-tip="kommen aus = Herkunft angeben">komme aus</span> Spanien. Und du? Woher kommst du?'
+      },
+      {
+        type: 'vocab',
+        title: 'Länder & Sprachen – klicke zum Aufdecken',
+        items: [
+          { word: 'die Türkei', article: '', hint: 'Sprache: Türkisch → auf Türkisch' },
+          { word: 'Deutschland', article: '', hint: 'Sprache: Deutsch → auf Deutsch' },
+          { word: 'Spanien', article: '', hint: 'Sprache: Spanisch → auf Spanisch' },
+          { word: 'Frankreich', article: '', hint: 'Sprache: Französisch → auf Französisch' },
+          { word: 'Italien', article: '', hint: 'Sprache: Italienisch → auf Italienisch' },
+          { word: 'die USA', article: '', hint: 'Sprache: Englisch → auf Englisch' },
+        ]
+      },
+      {
+        type: 'grammar',
+        title: 'Fragewörter (W-Fragen)',
+        table: {
+          headers: ['Fragewort', 'Bedeutung', 'Beispiel'],
+          rows: [
+            ['Wer?', 'Person', 'Wer bist du?'],
+            ['Was?', 'Sache', 'Was machst du?'],
+            ['Wo?', 'Ort (Lage)', 'Wo wohnst du?'],
+            ['Woher?', 'Herkunft', 'Woher kommst du?'],
+            ['Wohin?', 'Ziel/Richtung', 'Wohin gehst du?'],
+            ['Wann?', 'Zeit', 'Wann kommst du?'],
+            ['Warum?', 'Grund', 'Warum lernst du Deutsch?'],
+            ['Wie?', 'Art/Weise', 'Wie heißt du?'],
+          ]
+        },
+        tip: '<strong>Merke:</strong> Alle Fragewörter beginnen mit „W"!'
+      },
+      {
+        type: 'mc',
+        question: 'Welches Fragewort passt? „_____ wohnst du?" (Ich suche einen Ort)',
+        options: ['Wer', 'Was', 'Wo', 'Wann'],
+        correct: 2,
+        correctFeedback: 'Richtig! „Wo" fragt nach dem Ort.',
+        wrongFeedback: 'Für einen Ort/eine Adresse benutzen wir „Wo".'
+      },
+      {
+        type: 'fill',
+        question: 'Ergänze: „Ich komme _____ Deutschland." (Herkunft)',
+        answer: 'aus',
+        hint: 'Herkunft: kommen + _____ + Land',
+        correctFeedback: 'Super! „kommen aus" = Herkunft angeben.',
+        wrongFeedback: 'Richtig: „kommen AUS" + Land (Ich komme aus Deutschland.)'
+      },
+      {
+        type: 'mc',
+        question: 'Sofia fragt: „Sprichst du Spanisch?" Was antwortest du?',
+        options: [
+          'Ja, ich spreche ein bisschen Spanisch.',
+          'Ja, ich bin Spanisch.',
+          'Ja, ich habe Spanisch.',
+          'Ja, du sprichst Spanisch.',
+        ],
+        correct: 0,
+        correctFeedback: 'Perfekt! „Ich spreche..." ist richtig für Sprachen.',
+        wrongFeedback: 'Für Sprachen: „ich SPRECHE Spanisch / Deutsch / Türkisch"'
+      },
+    ]
+  },
+
+  // ─── KAPITEL 4: Familie ───
+  {
+    id: 4, title: 'Meine Familie', emoji: '👨‍👩‍👧',
+    topic: 'Familie / Artikel', xpReward: 110,
+    steps: [
+      {
+        type: 'scene',
+        illustration: { emoji: '🏠', title: 'Zuhause', desc: 'Du zeigst Fotos von deiner Familie.' }
+      },
+      {
+        type: 'dialogue',
+        npc: { name: 'Nachbar Peter', emoji: '👴' },
+        text: 'Hast du <span class="vocab-highlight" data-tip="die Familie = Eltern, Kinder, Geschwister usw.">Familie</span> in Deutschland?'
+      },
+      {
+        type: 'vocab',
+        title: 'Die Familie – klicke für Erklärungen',
+        items: [
+          { word: 'der Vater', article: 'maskulin', hint: 'der Mann der Mutter = Vater / Papa' },
+          { word: 'die Mutter', article: 'feminin', hint: 'die Frau des Vaters = Mutter / Mama' },
+          { word: 'der Bruder', article: 'maskulin', hint: 'männliches Geschwister' },
+          { word: 'die Schwester', article: 'feminin', hint: 'weibliches Geschwister' },
+          { word: 'der Sohn', article: 'maskulin', hint: 'männliches Kind' },
+          { word: 'die Tochter', article: 'feminin', hint: 'weibliches Kind' },
+        ]
+      },
+      {
+        type: 'grammar',
+        title: 'Bestimmte Artikel: der / die / das',
+        table: {
+          headers: ['Genus', 'Artikel', 'Beispiel'],
+          rows: [
+            ['Maskulin (m.)', 'der', 'der Vater, der Mann, der Bruder'],
+            ['Feminin (f.)', 'die', 'die Mutter, die Frau, die Schwester'],
+            ['Neutrum (n.)', 'das', 'das Kind, das Baby, das Buch'],
+            ['Plural', 'die', 'die Kinder, die Eltern, die Bücher'],
+          ]
+        },
+        tip: '<strong>Wichtig:</strong> In Deutschland lernt man den Artikel mit dem Wort: IMMER zusammen lernen! z.B. „DER Vater" – nicht nur „Vater".'
+      },
+      {
+        type: 'mc',
+        question: 'Welcher Artikel ist richtig? „_____ Kind spielt im Garten."',
+        options: ['Der', 'Die', 'Das', 'Den'],
+        correct: 2,
+        correctFeedback: 'Perfekt! „das Kind" – Neutrum → das',
+        wrongFeedback: 'Kind = Neutrum (n.) → der Artikel ist „das"'
+      },
+      {
+        type: 'fill',
+        question: 'Ergänze: „Das ist _____ Bruder." (maskulin, bestimmt)',
+        answer: 'mein',
+        hint: 'Possessivartikel für „ich" = mein/meine',
+        correctFeedback: 'Richtig! „mein Bruder" (mein = maskulin/neutrum Nominativ)',
+        wrongFeedback: 'Possessivartikel für „ich": mein Bruder / meine Schwester'
+      },
+      {
+        type: 'mc',
+        question: 'Peter fragt: „Hast du Geschwister?" Du hast eine Schwester und einen Bruder. Was sagst du?',
+        options: [
+          'Ja, ich habe eine Schwester und einen Bruder.',
+          'Ja, ich bin eine Schwester.',
+          'Nein, ich habe drei Geschwister.',
+          'Ja, meine Familie ist groß.',
+        ],
+        correct: 0,
+        correctFeedback: 'Wunderbar! Die Antwort ist vollständig und korrekt.',
+        wrongFeedback: 'Richtig: „Ich HABE eine Schwester und einen Bruder."'
+      },
+    ]
+  },
+
+  // ─── KAPITEL 5: Gegenstände & Möbel ───
+  {
+    id: 5, title: 'Mein Zimmer', emoji: '🛋️',
+    topic: 'Möbel / Plural / Negation', xpReward: 120,
+    steps: [
+      {
+        type: 'scene',
+        illustration: { emoji: '🏠', title: 'Wohnzimmer', desc: 'Du beschreibst dein neues Zimmer.' }
+      },
+      {
+        type: 'dialogue',
+        npc: { name: 'Vermieterin Frau Braun', emoji: '👩‍💼' },
+        text: 'Wie gefällt Ihnen das <span class="vocab-highlight" data-tip="das Zimmer = ein Raum in einer Wohnung">Zimmer</span>? Gibt es genug <span class="vocab-highlight" data-tip="die Möbel (Plural) = Tisch, Stuhl, Schrank, Bett usw.">Möbel</span>?'
+      },
+      {
+        type: 'vocab',
+        title: 'Möbel & Gegenstände',
+        items: [
+          { word: 'der Tisch', article: 'maskulin', hint: 'Möbelstück mit Beinen, man isst/schreibt darauf' },
+          { word: 'der Stuhl', article: 'maskulin', hint: 'Möbelstück zum Sitzen' },
+          { word: 'das Bett', article: 'neutrum', hint: 'man schläft darin' },
+          { word: 'der Schrank', article: 'maskulin', hint: 'man legt Kleidung oder Sachen hinein' },
+          { word: 'das Regal', article: 'neutrum', hint: 'Bücher/Sachen stehen darin' },
+          { word: 'die Lampe', article: 'feminin', hint: 'gibt Licht im Zimmer' },
+        ]
+      },
+      {
+        type: 'grammar',
+        title: 'Plural der Nomen',
+        table: {
+          headers: ['Singular', 'Plural', 'Regel'],
+          rows: [
+            ['der Tisch', 'die Tische', '+ e'],
+            ['die Lampe', 'die Lampen', '+ n'],
+            ['das Buch', 'die Bücher', 'Umlaut + er'],
+            ['der Stuhl', 'die Stühle', 'Umlaut + e'],
+            ['das Zimmer', 'die Zimmer', 'gleich (kein Zusatz)'],
+            ['der Mann', 'die Männer', 'Umlaut + er'],
+          ]
+        },
+        tip: '<strong>Tipp:</strong> Der Plural hat IMMER den Artikel „die". Lerne Plural-Formen mit dem Wort!'
+      },
+      {
+        type: 'mc',
+        question: 'Was ist der Plural von „das Buch"?',
+        options: ['die Buchs', 'die Buche', 'die Bücher', 'die Büchs'],
+        correct: 2,
+        correctFeedback: 'Richtig! „das Buch" → „die Bücher" (Umlaut + er)',
+        wrongFeedback: '„das Buch" → Plural: „die Bücher" (ü + er)'
+      },
+      {
+        type: 'grammar',
+        title: 'Verneinung: kein / nicht',
+        table: {
+          headers: ['Typ', 'Regel', 'Beispiel'],
+          rows: [
+            ['kein/keine', 'vor Nomen', 'Ich habe kein Bett. / Ich habe keine Lampe.'],
+            ['nicht', 'vor Verb/Adjektiv', 'Das ist nicht schön. / Ich schlafe nicht.'],
+          ]
+        },
+        tip: '<strong>Merke:</strong> kein = k + ein (wie ein Artikel). kein(m.), keine(f./Pl.), kein(n.)'
+      },
+      {
+        type: 'fill',
+        question: 'Ergänze: „Ich habe _____ Schrank." (Verneinung, maskulin)',
+        answer: 'keinen',
+        hint: 'kein + Akkusativ maskulin = keinen',
+        correctFeedback: 'Super! „keinen Schrank" – Akkusativ maskulin.',
+        wrongFeedback: 'Richtig: „keinen Schrank" (Akkusativ, maskulin: kein → keinen)'
+      },
+    ]
+  },
+
+  // ─── KAPITEL 6: Büro & Arbeit ───
+  {
+    id: 6, title: 'Im Büro', emoji: '💼',
+    topic: 'Büro / Artikel üben', xpReward: 120,
+    steps: [
+      {
+        type: 'scene',
+        illustration: { emoji: '🏢', title: 'Büro Berlin', desc: 'Dein erster Arbeitstag in einem Berliner Büro.' }
+      },
+      {
+        type: 'dialogue',
+        npc: { name: 'Kollege Tom', emoji: '👨‍💻' },
+        text: 'Willkommen! Das ist dein <span class="vocab-highlight" data-tip="der Schreibtisch = großer Tisch zum Arbeiten">Schreibtisch</span>. Dort ist der <span class="vocab-highlight" data-tip="der Computer = elektronisches Gerät zum Arbeiten">Computer</span>.'
+      },
+      {
+        type: 'vocab',
+        title: 'Bürogegenstände',
+        items: [
+          { word: 'der Stift', article: 'maskulin', hint: 'man schreibt damit auf Papier' },
+          { word: 'das Papier', article: 'neutrum', hint: 'man schreibt darauf oder druckt darauf' },
+          { word: 'der Drucker', article: 'maskulin', hint: 'Gerät zum Ausdrucken von Dokumenten' },
+          { word: 'die Tastatur', article: 'feminin', hint: 'man tippt darauf am Computer' },
+          { word: 'der Kalender', article: 'maskulin', hint: 'zeigt Tage, Wochen, Monate' },
+          { word: 'die Akte', article: 'feminin', hint: 'Mappe mit wichtigen Dokumenten' },
+        ]
+      },
+      {
+        type: 'mc',
+        question: '„_____ Drucker funktioniert nicht." Welcher Artikel?',
+        options: ['Die', 'Das', 'Der', 'Den'],
+        correct: 2,
+        correctFeedback: 'Richtig! „der Drucker" – maskulin.',
+        wrongFeedback: 'Drucker = maskulin → „DER Drucker"'
+      },
+      {
+        type: 'fill',
+        question: 'Ergänze: „Ich brauche _____ Stift." (unbestimmten Artikel, maskulin, Akkusativ)',
+        answer: 'einen',
+        hint: 'ein (maskulin) → im Akkusativ: einen',
+        correctFeedback: 'Perfekt! Akkusativ maskulin: einen Stift.',
+        wrongFeedback: 'Akkusativ maskulin: ein → einen. Also: „einen Stift"'
+      },
+      {
+        type: 'mc',
+        question: 'Tom fragt: „Hast du Fragen?" Du verstehst nicht. Was sagst du?',
+        options: [
+          'Ja, ich habe Fragen.',
+          'Entschuldigung, können Sie das wiederholen?',
+          'Nein, ich schlafe.',
+          'Der Computer ist kaputt.',
+        ],
+        correct: 1,
+        correctFeedback: 'Sehr gut! „Entschuldigung, können Sie das wiederholen?" ist höflich und korrekt.',
+        wrongFeedback: 'Wenn man etwas nicht versteht, sagt man: „Entschuldigung, können Sie das wiederholen?"'
+      },
+    ]
+  },
+
+  // ─── KAPITEL 7: Freizeit & Hobbys ───
+  {
+    id: 7, title: 'Freizeit & Hobbys', emoji: '⚽',
+    topic: 'haben/sein / Akkusativ', xpReward: 130,
+    steps: [
+      {
+        type: 'scene',
+        illustration: { emoji: '🎾', title: 'Sportverein', desc: 'Am Wochenende bist du beim Sportverein.' }
+      },
+      {
+        type: 'dialogue',
+        npc: { name: 'Freund Jonas', emoji: '🧑‍🦱' },
+        text: 'Was machst du in deiner <span class="vocab-highlight" data-tip="die Freizeit = Zeit ohne Arbeit/Schule">Freizeit</span>? Hast du ein <span class="vocab-highlight" data-tip="das Hobby = Lieblingsbeschäftigung in der Freizeit">Hobby</span>?'
+      },
+      {
+        type: 'grammar',
+        title: 'haben und sein – Konjugation',
+        table: {
+          headers: ['Pronomen', 'haben', 'sein'],
+          rows: [
+            ['ich', 'habe', 'bin'],
+            ['du', 'hast', 'bist'],
+            ['er/sie/es', 'hat', 'ist'],
+            ['wir', 'haben', 'sind'],
+            ['ihr', 'habt', 'seid'],
+            ['sie/Sie', 'haben', 'sind'],
+          ]
+        },
+        tip: '<strong>sein</strong> = Zustand/Identität (Ich bin müde.) | <strong>haben</strong> = Besitz (Ich habe ein Buch.)'
+      },
+      {
+        type: 'vocab',
+        title: 'Hobbys & Freizeit',
+        items: [
+          { word: 'Fußball spielen', article: '', hint: 'Ballsport mit 11 Spielern pro Mannschaft' },
+          { word: 'schwimmen', article: '', hint: 'Sport im Wasser' },
+          { word: 'lesen', article: '', hint: 'Bücher, Texte lesen' },
+          { word: 'kochen', article: '', hint: 'Essen zubereiten' },
+          { word: 'Musik hören', article: '', hint: 'Lieder / Songs anhören' },
+          { word: 'reisen', article: '', hint: 'in andere Städte/Länder fahren' },
+        ]
+      },
+      {
+        type: 'grammar',
+        title: 'Akkusativ – das direkte Objekt',
+        table: {
+          headers: ['Genus', 'Nominativ', 'Akkusativ'],
+          rows: [
+            ['Maskulin', 'der Ball', 'den Ball'],
+            ['Feminin', 'die Zeitung', 'die Zeitung'],
+            ['Neutrum', 'das Buch', 'das Buch'],
+            ['Maskulin unb.', 'ein Freund', 'einen Freund'],
+            ['Feminin unb.', 'eine Frau', 'eine Frau'],
+            ['Neutrum unb.', 'ein Kind', 'ein Kind'],
+          ]
+        },
+        tip: '<strong>Merke:</strong> Nur Maskulin ändert sich im Akkusativ: der→den, ein→einen!'
+      },
+      {
+        type: 'mc',
+        question: 'Ich spiele _____ Fußball." – brauche ich einen Artikel?',
+        options: ['Ja: ich spiele den Fußball', 'Nein: kein Artikel bei Sportarten', 'Ja: ich spiele ein Fußball', 'Nein: ich spiele einen Fußball'],
+        correct: 1,
+        correctFeedback: 'Richtig! Bei Sportarten und Aktivitäten → kein Artikel: „Ich spiele Fußball."',
+        wrongFeedback: 'Bei Sportarten: kein Artikel. Richtig: „Ich spiele Fußball."'
+      },
+      {
+        type: 'fill',
+        question: 'Ergänze: „Ich habe _____ Bruder." (maskulin, unbestimmter Artikel, Akkusativ)',
+        answer: 'einen',
+        hint: 'ein (maskulin, Nominativ) → im Akkusativ: einen',
+        correctFeedback: 'Perfekt! Akkusativ maskulin: einen Bruder.',
+        wrongFeedback: 'Akkusativ, maskulin, unbestimmt: ein → einen'
+      },
+    ]
+  },
+
+  // ─── KAPITEL 8: Essen & Trinken ───
+  {
+    id: 8, title: 'Im Restaurant', emoji: '🍽️',
+    topic: 'möchten / Essen bestellen', xpReward: 130,
+    steps: [
+      {
+        type: 'scene',
+        illustration: { emoji: '🍝', title: 'Restaurant Zur Post', desc: 'Du gehst mit Jonas in ein deutsches Restaurant.' }
+      },
+      {
+        type: 'dialogue',
+        npc: { name: 'Kellner', emoji: '🧑‍🍳' },
+        text: 'Guten Abend! Was <span class="vocab-highlight" data-tip="möchten = höfliche Form von wollen (wünschen)">möchten</span> Sie <span class="vocab-highlight" data-tip="bestellen = beim Kellner ansagen, was man essen/trinken will">bestellen</span>?'
+      },
+      {
+        type: 'vocab',
+        title: 'Essen & Trinken',
+        items: [
+          { word: 'die Suppe', article: 'feminin', hint: 'warme, flüssige Speise' },
+          { word: 'das Schnitzel', article: 'neutrum', hint: 'typisch deutsches Fleischgericht' },
+          { word: 'der Salat', article: 'maskulin', hint: 'kaltes Gemüsegericht' },
+          { word: 'das Wasser', article: 'neutrum', hint: 'nicht süßes Getränk, H₂O' },
+          { word: 'der Kaffee', article: 'maskulin', hint: 'heißes Getränk aus Kaffeebohnen' },
+          { word: 'die Rechnung', article: 'feminin', hint: 'am Ende: zeigt, wie viel man zahlen soll' },
+        ]
+      },
+      {
+        type: 'grammar',
+        title: '„möchten" – Konjugation (höflicher Wunsch)',
+        table: {
+          headers: ['Pronomen', 'möchten'],
+          rows: [
+            ['ich', 'möchte'],
+            ['du', 'möchtest'],
+            ['er/sie/es', 'möchte'],
+            ['wir', 'möchten'],
+            ['ihr', 'möchtet'],
+            ['sie/Sie', 'möchten'],
+          ]
+        },
+        tip: '<strong>Struktur:</strong> Ich möchte + Akkusativ. z.B.: „Ich möchte eine Suppe."'
+      },
+      {
+        type: 'mc',
+        question: 'Du möchtest Kaffee bestellen. Was sagst du?',
+        options: [
+          'Ich will Kaffee!',
+          'Ich möchte einen Kaffee, bitte.',
+          'Gib mir Kaffee.',
+          'Kaffee ist gut.',
+        ],
+        correct: 1,
+        correctFeedback: 'Perfekt und höflich! „Ich möchte einen Kaffee, bitte."',
+        wrongFeedback: '„möchte" ist höflicher als „will". Richtig: „Ich möchte einen Kaffee, bitte."'
+      },
+      {
+        type: 'choice',
+        prompt: 'Der Kellner bringt das Essen. Was sagst du?',
+        choices: [
+          { text: 'Danke schön!', correct: true, feedback: 'Sehr höflich! „Danke schön" ist immer richtig.' },
+          { text: 'Guten Morgen!', correct: false, feedback: 'Es ist Abend – „Guten Morgen" passt nicht.' },
+          { text: 'Nichts, danke.', correct: false, feedback: 'Das sagt man, wenn man etwas ablehnt.' },
+        ]
+      },
+      {
+        type: 'fill',
+        question: 'Am Ende: „Die _____, bitte." (du willst zahlen)',
+        answer: 'Rechnung',
+        hint: 'das Dokument mit dem Preis = die R_____ung',
+        correctFeedback: 'Richtig! „Die Rechnung, bitte." sagt man zum Bezahlen.',
+        wrongFeedback: 'Zum Bezahlen sagt man: „Die Rechnung, bitte."'
+      },
+    ]
+  },
+
+  // ─── KAPITEL 9: Einkaufen ───
+  {
+    id: 9, title: 'Beim Einkaufen', emoji: '🛒',
+    topic: 'Einkaufen / Preise', xpReward: 130,
+    steps: [
+      {
+        type: 'scene',
+        illustration: { emoji: '🛍️', title: 'Supermarkt Berlin', desc: 'Du kaufst Lebensmittel im Supermarkt.' }
+      },
+      {
+        type: 'dialogue',
+        npc: { name: 'Verkäuferin', emoji: '👩‍🦰' },
+        text: 'Kann ich Ihnen <span class="vocab-highlight" data-tip="helfen = Unterstützung geben, assistieren">helfen</span>? Was suchen Sie?'
+      },
+      {
+        type: 'vocab',
+        title: 'Im Supermarkt',
+        items: [
+          { word: 'das Brot', article: 'neutrum', hint: 'Backprodukt aus Mehl, typisch in Deutschland' },
+          { word: 'die Milch', article: 'feminin', hint: 'weißes Getränk von der Kuh' },
+          { word: 'das Gemüse', article: 'neutrum', hint: 'Karotte, Tomate, Paprika usw.' },
+          { word: 'das Obst', article: 'neutrum', hint: 'Apfel, Banane, Orange usw.' },
+          { word: 'der Preis', article: 'maskulin', hint: 'wie viel etwas kostet' },
+          { word: 'die Kasse', article: 'feminin', hint: 'dort bezahlt man am Ende' },
+        ]
+      },
+      {
+        type: 'mc',
+        question: 'Wie fragst du nach dem Preis?',
+        options: [
+          'Wie viel kostet das?',
+          'Was ist das?',
+          'Wo ist das?',
+          'Wann kostet das?',
+        ],
+        correct: 0,
+        correctFeedback: 'Richtig! „Wie viel kostet das?" fragt nach dem Preis.',
+        wrongFeedback: 'Nach dem Preis fragt man: „Wie viel kostet das?"'
+      },
+      {
+        type: 'fill',
+        question: 'Ergänze: „Das Brot _____ 2 Euro." (Preis angeben)',
+        answer: 'kostet',
+        hint: 'der Preis von etwas: es k_____t',
+        correctFeedback: 'Super! „Das Brot kostet 2 Euro."',
+        wrongFeedback: 'Richtig: „Das Brot KOSTET 2 Euro."'
+      },
+      {
+        type: 'mc',
+        question: 'Du hast nur 5 Euro. Das Brot kostet 3 Euro. Wie viel Geld bekommst du zurück?',
+        options: ['1 Euro', '2 Euro', '3 Euro', '8 Euro'],
+        correct: 1,
+        correctFeedback: 'Richtig! 5 - 3 = 2 Euro Rückgeld.',
+        wrongFeedback: '5 Euro - 3 Euro = 2 Euro Rückgeld.'
+      },
+    ]
+  },
+
+  // ─── KAPITEL 10: Uhrzeit & Tagesablauf ───
+  {
+    id: 10, title: 'Mein Tag', emoji: '⏰',
+    topic: 'Uhrzeit / Trennbare Verben', xpReward: 140,
+    steps: [
+      {
+        type: 'scene',
+        illustration: { emoji: '🌅', title: 'Morgens in Berlin', desc: 'Ein typischer Arbeitstag beginnt.' }
+      },
+      {
+        type: 'dialogue',
+        npc: { name: 'Mitbewohnerin Lena', emoji: '👩‍🦳' },
+        text: 'Wann <span class="vocab-highlight" data-tip="aufstehen (trennbar) = aus dem Bett kommen, den Tag beginnen">stehst</span> du normalerweise <span class="vocab-highlight" data-tip="auf = Verbpartikel – geht ans Satzende">auf</span>?'
+      },
+      {
+        type: 'grammar',
+        title: 'Trennbare Verben',
+        table: {
+          headers: ['Infinitiv', 'Präsens (ich)', 'Satz'],
+          rows: [
+            ['aufstehen', 'stehe auf', 'Ich stehe um 7 Uhr auf.'],
+            ['einkaufen', 'kaufe ein', 'Ich kaufe heute ein.'],
+            ['anrufen', 'rufe an', 'Ich rufe dich an.'],
+            ['aufmachen', 'mache auf', 'Ich mache die Tür auf.'],
+            ['fernsehen', 'sehe fern', 'Ich sehe abends fern.'],
+            ['abfahren', 'fahre ab', 'Der Zug fährt ab.'],
+          ]
+        },
+        tip: '<strong>Regel:</strong> Trennbares Präfix → geht ans SATZENDE. „Ich stehe um 7 Uhr AUF."'
+      },
+      {
+        type: 'grammar',
+        title: 'Zeitangaben',
+        table: {
+          headers: ['Ausdruck', 'Bedeutung', 'Beispiel'],
+          rows: [
+            ['um + Uhrzeit', 'zu einem bestimmten Zeitpunkt', 'um 8 Uhr'],
+            ['am + Wochentag', 'an einem bestimmten Tag', 'am Montag'],
+            ['von … bis …', 'Zeitraum (Beginn bis Ende)', 'von 9 bis 17 Uhr'],
+            ['morgens/abends', 'Tageszeit', 'morgens frühstücke ich'],
+          ]
+        },
+        tip: '<strong>Uhrzeit:</strong> Es ist 8 Uhr. / Es ist Viertel nach acht. / Es ist halb neun (= 8:30!)'
+      },
+      {
+        type: 'mc',
+        question: 'Was bedeutet „Es ist halb neun" auf der Uhr?',
+        options: ['09:30', '08:30', '09:15', '08:45'],
+        correct: 1,
+        correctFeedback: 'Richtig! „halb neun" = 30 Minuten VOR 9 = 8:30 Uhr.',
+        wrongFeedback: '„halb neun" = eine halbe Stunde vor 9 = 8:30! (Achtung: deutsches System!)'
+      },
+      {
+        type: 'fill',
+        question: 'Ergänze: „Ich _____ um 7 Uhr auf." (aufstehen, ich)',
+        answer: 'stehe',
+        hint: 'aufstehen → ich stehe ... auf',
+        correctFeedback: 'Richtig! „Ich stehe um 7 Uhr auf." Das Präfix „auf" geht ans Ende.',
+        wrongFeedback: 'aufstehen → ich STEHE ... auf (Präfix ans Ende!)'
+      },
+      {
+        type: 'mc',
+        question: 'Lena fragt: „Was machst du am Abend?" Du schaust fern. Was sagst du?',
+        options: [
+          'Ich sehe abends fern.',
+          'Ich fernstehe abends.',
+          'Ich fern sehe abends.',
+          'Abends fern ich sehe.',
+        ],
+        correct: 0,
+        correctFeedback: 'Super! „fernsehen" → ich sehe fern. Das „fern" geht ans Ende.',
+        wrongFeedback: 'fernsehen: ich SEHE ... FERN. Richtig: „Ich sehe abends fern."'
+      },
+    ]
+  },
+
+  // ─── KAPITEL 11: Berufe ───
+  {
+    id: 11, title: 'Berufe', emoji: '👩‍⚕️',
+    topic: 'Berufe / Terminvereinbarung', xpReward: 140,
+    steps: [
+      {
+        type: 'scene',
+        illustration: { emoji: '🏥', title: 'Arbeitsamt Berlin', desc: 'Du suchst nach einem Job in Deutschland.' }
+      },
+      {
+        type: 'dialogue',
+        npc: { name: 'Beraterin Frau König', emoji: '👩‍💼' },
+        text: 'Was ist Ihr <span class="vocab-highlight" data-tip="der Beruf = die Arbeit / die Tätigkeit, die man hat">Beruf</span>? Was haben Sie gelernt?'
+      },
+      {
+        type: 'vocab',
+        title: 'Berufe',
+        items: [
+          { word: 'der Arzt / die Ärztin', article: '', hint: 'behandelt kranke Menschen im Krankenhaus' },
+          { word: 'der Lehrer / die Lehrerin', article: '', hint: 'unterrichtet Schüler in der Schule' },
+          { word: 'der Ingenieur / die Ingenieurin', article: '', hint: 'entwirft Maschinen, Gebäude usw.' },
+          { word: 'der Koch / die Köchin', article: '', hint: 'kocht professionell im Restaurant' },
+          { word: 'der Verkäufer / die Verkäuferin', article: '', hint: 'verkauft Produkte im Geschäft' },
+          { word: 'der Fahrer / die Fahrerin', article: '', hint: 'fährt Bus, Taxi, LKW usw.' },
+        ]
+      },
+      {
+        type: 'mc',
+        question: 'Wie sagt man seinen Beruf auf Deutsch?',
+        options: [
+          'Ich bin ein Arzt.',
+          'Ich bin Arzt.',
+          'Ich habe Arzt.',
+          'Ich arbeite ein Arzt.',
+        ],
+        correct: 1,
+        correctFeedback: 'Richtig! Bei Berufen: kein Artikel! „Ich bin Arzt." (NICHT „ein Arzt")',
+        wrongFeedback: 'Beruf angeben: „Ich bin Arzt." – KEIN Artikel bei Berufen!'
+      },
+      {
+        type: 'fill',
+        question: 'Ergänze: „Sie _____ als Lehrerin." (arbeiten, sie = 3. Person)',
+        answer: 'arbeitet',
+        hint: 'arbeiten → er/sie/es: arbeit + et',
+        correctFeedback: 'Perfekt! „sie arbeitet" – regelmäßige Konjugation.',
+        wrongFeedback: 'arbeiten → er/sie/es arbeitet'
+      },
+      {
+        type: 'mc',
+        question: 'Du möchtest einen Termin machen. Was sagst du?',
+        options: [
+          'Ich möchte einen Termin vereinbaren, bitte.',
+          'Termin! Jetzt!',
+          'Ich habe keinen Termin.',
+          'Wann bist du frei?',
+        ],
+        correct: 0,
+        correctFeedback: 'Sehr höflich und korrekt! „einen Termin vereinbaren" ist die richtige Formulierung.',
+        wrongFeedback: 'Höflich: „Ich möchte einen Termin vereinbaren, bitte."'
+      },
+    ]
+  },
+
+  // ─── KAPITEL 12: Wochentage & Routine ───
+  {
+    id: 12, title: 'Woche & Routine', emoji: '📅',
+    topic: 'Wochentage / Routine', xpReward: 140,
+    steps: [
+      {
+        type: 'scene',
+        illustration: { emoji: '🗓️', title: 'Wochenplan', desc: 'Du planst deine Woche.' }
+      },
+      {
+        type: 'grammar',
+        title: 'Wochentage',
+        table: {
+          headers: ['Tag', 'Abkürzung', 'Zeitausdruck'],
+          rows: [
+            ['Montag', 'Mo', 'am Montag'],
+            ['Dienstag', 'Di', 'am Dienstag'],
+            ['Mittwoch', 'Mi', 'am Mittwoch'],
+            ['Donnerstag', 'Do', 'am Donnerstag'],
+            ['Freitag', 'Fr', 'am Freitag'],
+            ['Samstag', 'Sa', 'am Samstag'],
+            ['Sonntag', 'So', 'am Sonntag'],
+          ]
+        },
+        tip: '<strong>Merke:</strong> Vor Wochentagen → „am": am Montag, am Freitag usw.'
+      },
+      {
+        type: 'dialogue',
+        npc: { name: 'Arzthelfer Tim', emoji: '🧑‍⚕️' },
+        text: 'Ihr Termin ist <span class="vocab-highlight" data-tip="am Donnerstag = an diesem Wochentag">am Donnerstag</span> <span class="vocab-highlight" data-tip="um 10 Uhr = Uhrzeit, zu diesem Zeitpunkt">um 10 Uhr</span>. Passt das?'
+      },
+      {
+        type: 'mc',
+        question: 'Wie antwortest du auf „Passt das?" wenn du einverstanden bist?',
+        options: [
+          'Ja, das passt. Danke!',
+          'Nein, ich bin Donnerstag.',
+          'Am Montag ist gut.',
+          'Ich habe keinen Donnerstag.',
+        ],
+        correct: 0,
+        correctFeedback: 'Perfekt! „Ja, das passt." = Ich bin einverstanden.',
+        wrongFeedback: 'Einverstanden sein: „Ja, das passt." oder „Ja, gerne."'
+      },
+      {
+        type: 'fill',
+        question: 'Ergänze: „Der Kurs findet _____ Montag statt." (Wochentag)',
+        answer: 'am',
+        hint: 'Wochentage + Präposition: ___ Montag',
+        correctFeedback: 'Richtig! Vor Wochentagen → „am".',
+        wrongFeedback: 'Vor Wochentagen → „AM": am Montag, am Dienstag...'
+      },
+      {
+        type: 'mc',
+        question: 'Dein Kurs ist von 9:00 bis 12:00 Uhr. Wie lange dauert er?',
+        options: ['2 Stunden', '3 Stunden', '4 Stunden', '1 Stunde'],
+        correct: 1,
+        correctFeedback: 'Richtig! Von 9 bis 12 = 3 Stunden.',
+        wrongFeedback: '12 - 9 = 3 Stunden.'
+      },
+    ]
+  },
+
+  // ─── KAPITEL 13: Sport & Gesundheit ───
+  {
+    id: 13, title: 'Sport & Gesundheit', emoji: '🏃',
+    topic: 'Körper / Possessivpronomen', xpReward: 150,
+    steps: [
+      {
+        type: 'scene',
+        illustration: { emoji: '🏥', title: 'Beim Arzt', desc: 'Du bist krank und gehst zum Arzt.' }
+      },
+      {
+        type: 'dialogue',
+        npc: { name: 'Dr. Fischer', emoji: '👨‍⚕️' },
+        text: 'Guten Tag! Was fehlt Ihnen? Haben Sie <span class="vocab-highlight" data-tip="die Schmerzen (Plural) = Wehtun, Schmerz">Schmerzen</span>?'
+      },
+      {
+        type: 'vocab',
+        title: 'Körperteile',
+        items: [
+          { word: 'der Kopf', article: 'maskulin', hint: 'oben am Körper: Gehirn, Augen, Mund darin' },
+          { word: 'der Bauch', article: 'maskulin', hint: 'Mitte des Körpers: Magen ist hier' },
+          { word: 'der Rücken', article: 'maskulin', hint: 'Rückseite des Körpers' },
+          { word: 'das Bein', article: 'neutrum', hint: 'man läuft damit' },
+          { word: 'der Arm', article: 'maskulin', hint: 'von Schulter bis Hand' },
+          { word: 'der Hals', article: 'maskulin', hint: 'verbindet Kopf und Körper' },
+        ]
+      },
+      {
+        type: 'grammar',
+        title: 'Possessivpronomen',
+        table: {
+          headers: ['Person', 'maskulin/neutrum', 'feminin/Plural'],
+          rows: [
+            ['ich', 'mein', 'meine'],
+            ['du', 'dein', 'deine'],
+            ['er', 'sein', 'seine'],
+            ['sie (f.)', 'ihr', 'ihre'],
+            ['wir', 'unser', 'unsere'],
+            ['ihr', 'euer', 'eure'],
+            ['sie/Sie', 'ihr/Ihr', 'ihre/Ihre'],
+          ]
+        },
+        tip: '<strong>Merke:</strong> Possessiv + Nomen: „mein Kopf" (m.), „meine Hand" (f.), „mein Bein" (n.)'
+      },
+      {
+        type: 'mc',
+        question: '„_____ Kopf tut weh." (ich habe Kopfschmerzen)',
+        options: ['Dein', 'Sein', 'Mein', 'Ihr'],
+        correct: 2,
+        correctFeedback: 'Richtig! „Mein Kopf tut weh." – ich → mein',
+        wrongFeedback: 'ich → mein. „Mein Kopf tut weh."'
+      },
+      {
+        type: 'grammar',
+        title: 'Modalverben: können & müssen',
+        table: {
+          headers: ['Pronomen', 'können', 'müssen'],
+          rows: [
+            ['ich', 'kann', 'muss'],
+            ['du', 'kannst', 'musst'],
+            ['er/sie/es', 'kann', 'muss'],
+            ['wir', 'können', 'müssen'],
+            ['ihr', 'könnt', 'müsst'],
+            ['sie/Sie', 'können', 'müssen'],
+          ]
+        },
+        tip: '<strong>können</strong> = Fähigkeit/Möglichkeit | <strong>müssen</strong> = Notwendigkeit/Pflicht'
+      },
+      {
+        type: 'fill',
+        question: 'Dr. Fischer sagt: „Sie _____ viel Wasser trinken." (müssen, Sie)',
+        answer: 'müssen',
+        hint: 'müssen → Sie (Höflichkeitsform): m_____',
+        correctFeedback: 'Richtig! „Sie müssen viel Wasser trinken."',
+        wrongFeedback: 'müssen → Sie müssen'
+      },
+    ]
+  },
+
+  // ─── KAPITEL 14: Körper & Krankheit ───
+  {
+    id: 14, title: 'Beim Arzt', emoji: '🩺',
+    topic: 'Modalverben / Schmerzen beschreiben', xpReward: 150,
+    steps: [
+      {
+        type: 'scene',
+        illustration: { emoji: '💊', title: 'Apotheke', desc: 'Du holst deine Medikamente in der Apotheke.' }
+      },
+      {
+        type: 'vocab',
+        title: 'Krankheiten & Symptome',
+        items: [
+          { word: 'das Fieber', article: 'neutrum', hint: 'erhöhte Körpertemperatur (über 38°C)' },
+          { word: 'der Husten', article: 'maskulin', hint: 'Reiz im Hals, man hustet' },
+          { word: 'der Schnupfen', article: 'maskulin', hint: 'die Nase läuft (laufende Nase)' },
+          { word: 'die Erkältung', article: 'feminin', hint: 'Krankheit mit Husten, Fieber, Schnupfen' },
+          { word: 'das Rezept', article: 'neutrum', hint: 'Dokument vom Arzt für Medikamente' },
+          { word: 'die Tablette', article: 'feminin', hint: 'Medikament in runder/ovaler Form' },
+        ]
+      },
+      {
+        type: 'dialogue',
+        npc: { name: 'Apothekerin', emoji: '👩‍🔬' },
+        text: 'Guten Tag! Kann ich Ihnen <span class="vocab-highlight" data-tip="helfen = Unterstützung anbieten">helfen</span>?'
+      },
+      {
+        type: 'choice',
+        prompt: 'Du hast Halsschmerzen und Fieber. Was sagst du?',
+        choices: [
+          { text: 'Ich habe Halsschmerzen und Fieber. Haben Sie etwas dagegen?', correct: true, feedback: 'Perfekt beschrieben! „etwas dagegen" = ein Mittel gegen die Krankheit.' },
+          { text: 'Ich bin krank Fieber.', correct: false, feedback: 'Das ist grammatisch nicht korrekt. Sage: „Ich habe Fieber."' },
+          { text: 'Nein, danke.', correct: false, feedback: 'Du brauchst Hilfe! Beschreibe deine Symptome.' },
+        ]
+      },
+      {
+        type: 'mc',
+        question: 'Der Arzt sagt: „Sie können nicht arbeiten." Was bedeutet das?',
+        options: [
+          'Du sollst arbeiten.',
+          'Du darfst nicht arbeiten / du bist krank geschrieben.',
+          'Du musst mehr arbeiten.',
+          'Du kannst gut arbeiten.',
+        ],
+        correct: 1,
+        correctFeedback: 'Richtig! „können nicht" = es ist nicht möglich / es ist verboten.',
+        wrongFeedback: 'können + nicht = es ist nicht möglich oder erlaubt.'
+      },
+      {
+        type: 'fill',
+        question: 'Ergänze: „Ich _____ heute nicht zur Arbeit gehen. Ich bin krank." (können, ich)',
+        answer: 'kann',
+        hint: 'können → ich k___',
+        correctFeedback: 'Richtig! „Ich kann heute nicht... gehen."',
+        wrongFeedback: 'können → ich kann'
+      },
+    ]
+  },
+
+  // ─── KAPITEL 15: Sport ───
+  {
+    id: 15, title: 'Sport & Fitness', emoji: '🏋️',
+    topic: 'Sportarten / können & müssen', xpReward: 150,
+    steps: [
+      {
+        type: 'scene',
+        illustration: { emoji: '🏊', title: 'Sportzentrum', desc: 'Du meldest dich im Sportzentrum an.' }
+      },
+      {
+        type: 'dialogue',
+        npc: { name: 'Trainer Max', emoji: '🧑‍🤸' },
+        text: 'Hallo! Was für <span class="vocab-highlight" data-tip="der Sport = körperliche Aktivität; Sportarten = verschiedene Sportdisziplinen">Sport</span> machst du gerne?'
+      },
+      {
+        type: 'vocab',
+        title: 'Sportarten',
+        items: [
+          { word: 'schwimmen', article: '', hint: 'Sport im Wasser, man bewegt Arme und Beine' },
+          { word: 'laufen / joggen', article: '', hint: 'schnelles Gehen als Sport' },
+          { word: 'Yoga machen', article: '', hint: 'Entspannungsübungen, Dehnübungen' },
+          { word: 'Rad fahren', article: '', hint: 'Sport mit dem Fahrrad' },
+          { word: 'Tennis spielen', article: '', hint: 'Sport mit Schläger und Ball über ein Netz' },
+          { word: 'Fitness machen', article: '', hint: 'Training im Fitnessstudio (Gewichte, Geräte)' },
+        ]
+      },
+      {
+        type: 'mc',
+        question: 'Max fragt: „Kannst du schwimmen?" Du schwimmst gut. Was antwortest du?',
+        options: [
+          'Ja, ich schwimme kann.',
+          'Ja, ich kann gut schwimmen.',
+          'Ja, ich muss schwimmen.',
+          'Nein, ich kann schwimmen.',
+        ],
+        correct: 1,
+        correctFeedback: 'Perfekt! „Ich kann gut schwimmen." – Modalverb + Infinitiv am Ende.',
+        wrongFeedback: 'Modalverb-Satz: können + Infinitiv am Ende: „Ich kann schwimmen."'
+      },
+      {
+        type: 'fill',
+        question: 'Ergänze: „_____ ich hier Basketball spielen?" (Frage: ist es möglich?)',
+        answer: 'Kann',
+        hint: 'können → Kann ich...? (Frage mit Modalverb)',
+        correctFeedback: 'Richtig! „Kann ich hier Basketball spielen?" – Frage mit Modalverb.',
+        wrongFeedback: 'Frage: „Kann ich...?" (können → ich kann → Frage: Kann ich?)'
+      },
+    ]
+  },
+
+  // ─── KAPITEL 16: Stadtleben & Orientierung ───
+  {
+    id: 16, title: 'In der Stadt', emoji: '🏙️',
+    topic: 'Wegbeschreibung / Dativ', xpReward: 160,
+    steps: [
+      {
+        type: 'scene',
+        illustration: { emoji: '🗺️', title: 'Berlin Mitte', desc: 'Du bist in der Stadtmitte und suchst den Bahnhof.' }
+      },
+      {
+        type: 'dialogue',
+        npc: { name: 'Passant', emoji: '🧑‍🦳' },
+        text: 'Kann ich Ihnen helfen? Sie sehen verloren aus.'
+      },
+      {
+        type: 'choice',
+        prompt: 'Du suchst den Hauptbahnhof. Was fragst du?',
+        choices: [
+          { text: 'Entschuldigung, wie komme ich zum Hauptbahnhof?', correct: true, feedback: 'Perfekt! „Wie komme ich zu...?" ist die klassische Wegfrage.' },
+          { text: 'Wo ist Hauptbahnhof?', correct: false, feedback: 'Fast richtig, aber korrekter: „Wo ist DER Hauptbahnhof?" oder „Wie komme ich zum..."' },
+          { text: 'Ich suche Bahnhof.', correct: false, feedback: 'Besser: „Ich suche den Hauptbahnhof." oder frage direkt nach dem Weg.' },
+        ]
+      },
+      {
+        type: 'grammar',
+        title: 'Dativ-Präpositionen (Ort)',
+        table: {
+          headers: ['Präposition', 'Bedeutung', 'Beispiel'],
+          rows: [
+            ['in + Dat.', 'innerhalb eines Ortes', 'Das Café ist in der Stadt.'],
+            ['vor + Dat.', 'davor, vorne', 'Warte vor dem Bahnhof.'],
+            ['hinter + Dat.', 'dahinter, hinten', 'Das Restaurant ist hinter dem Museum.'],
+            ['neben + Dat.', 'seitlich davon', 'Die Post ist neben dem Supermarkt.'],
+            ['zwischen + Dat.', 'in der Mitte von zwei Dingen', 'Der Park ist zwischen der Schule und dem Rathaus.'],
+            ['bei + Dat.', 'in der Nähe von', 'Wir treffen uns beim Bahnhof.'],
+          ]
+        },
+        tip: '<strong>Dativ:</strong> der → dem | die → der | das → dem | die (Pl.) → den'
+      },
+      {
+        type: 'mc',
+        question: '„Das Hotel ist _____ dem Bahnhof." (neben, maskulin Dativ)',
+        options: ['neben der', 'neben dem', 'neben den', 'neben die'],
+        correct: 1,
+        correctFeedback: 'Richtig! neben + maskulin Dativ: neben dem.',
+        wrongFeedback: 'Dativ maskulin: der → dem. neben + dem Bahnhof.'
+      },
+      {
+        type: 'vocab',
+        title: 'Wegbeschreibung',
+        items: [
+          { word: 'geradeaus', article: '', hint: 'nicht links, nicht rechts – direkt weiter' },
+          { word: 'links abbiegen', article: '', hint: 'in die linke Richtung drehen' },
+          { word: 'rechts abbiegen', article: '', hint: 'in die rechte Richtung drehen' },
+          { word: 'die Kreuzung', article: 'feminin', hint: 'Punkt, wo zwei Straßen sich kreuzen' },
+          { word: 'die Ampel', article: 'feminin', hint: 'Verkehrszeichen: rot, gelb, grün' },
+          { word: 'die Haltestelle', article: 'feminin', hint: 'wo Bus oder Straßenbahn hält' },
+        ]
+      },
+      {
+        type: 'fill',
+        question: 'Ergänze: „Gehen Sie _____ geradeaus, dann links abbiegen."',
+        answer: 'zuerst',
+        hint: 'erst etwas tun, dann etwas anderes: z_____',
+        correctFeedback: 'Super! „Zuerst geradeaus, dann links." – Reihenfolge.',
+        wrongFeedback: 'Reihenfolge angeben: „zuerst... dann..." oder „erst... dann..."'
+      },
+    ]
+  },
+
+  // ─── KAPITEL 17: Wohnung suchen ───
+  {
+    id: 17, title: 'Wohnung suchen', emoji: '🏠',
+    topic: 'Wohnen / Imperativ', xpReward: 160,
+    steps: [
+      {
+        type: 'scene',
+        illustration: { emoji: '🔑', title: 'Wohnungsbesichtigung', desc: 'Du besichtigst eine neue Wohnung.' }
+      },
+      {
+        type: 'dialogue',
+        npc: { name: 'Vermieter Herr Müller', emoji: '👨‍💼' },
+        text: 'Willkommen! Das ist die Wohnung. Sie hat zwei <span class="vocab-highlight" data-tip="das Zimmer = ein Raum in einer Wohnung">Zimmer</span>, eine <span class="vocab-highlight" data-tip="die Küche = Raum zum Kochen">Küche</span> und ein <span class="vocab-highlight" data-tip="das Bad / das Badezimmer = Raum mit Dusche/Badewanne/Toilette">Bad</span>.'
+      },
+      {
+        type: 'vocab',
+        title: 'Wohnung & Räume',
+        items: [
+          { word: 'das Wohnzimmer', article: 'neutrum', hint: 'Hauptraum der Wohnung, zum Entspannen' },
+          { word: 'das Schlafzimmer', article: 'neutrum', hint: 'Raum zum Schlafen' },
+          { word: 'die Küche', article: 'feminin', hint: 'Raum zum Kochen' },
+          { word: 'das Badezimmer', article: 'neutrum', hint: 'Raum mit Dusche/Bad und Toilette' },
+          { word: 'der Balkon', article: 'maskulin', hint: 'kleiner Außenbereich an der Wohnung' },
+          { word: 'die Miete', article: 'feminin', hint: 'monatliche Zahlung für die Wohnung' },
+        ]
+      },
+      {
+        type: 'grammar',
+        title: 'Imperativ (Befehle / Bitten)',
+        table: {
+          headers: ['Form', 'Regel', 'Beispiel'],
+          rows: [
+            ['du-Form', 'Verbstamm (+ e)', 'Komm! / Geh! / Warte!'],
+            ['ihr-Form', 'Verbstamm + t', 'Kommt! / Geht! / Wartet!'],
+            ['Sie-Form', 'Infinitiv + Sie', 'Kommen Sie! / Gehen Sie bitte!'],
+          ]
+        },
+        tip: '<strong>Tipp:</strong> Mit „bitte" klingt der Imperativ viel höflicher!'
+      },
+      {
+        type: 'mc',
+        question: 'Herr Müller sagt: „Schauen Sie sich gerne um!" Was bedeutet das?',
+        options: [
+          'Bitte verlassen Sie die Wohnung.',
+          'Bitte schaue die Wohnung an / besichtige frei.',
+          'Schauen Sie den Schrank an.',
+          'Bleiben Sie hier stehen.',
+        ],
+        correct: 1,
+        correctFeedback: 'Richtig! „sich umschauen" = in Ruhe alles ansehen.',
+        wrongFeedback: '„sich umschauen" = frei alles ansehen und entdecken.'
+      },
+      {
+        type: 'fill',
+        question: 'Ergänze: „Die Wohnung kostet 800 Euro _____ Monat." (monatliche Zahlung)',
+        answer: 'pro',
+        hint: 'pro = je / für jeden: ___ Monat, ___ Woche',
+        correctFeedback: 'Richtig! 800 Euro pro Monat = monatliche Miete.',
+        wrongFeedback: '„pro Monat" = monatlich, jeden Monat.'
+      },
+    ]
+  },
+
+  // ─── KAPITEL 18: Hotel & Unterkunft ───
+  {
+    id: 18, title: 'Im Hotel', emoji: '🏨',
+    topic: 'Hotel / Imperativ üben', xpReward: 160,
+    steps: [
+      {
+        type: 'scene',
+        illustration: { emoji: '🏨', title: 'Hotel Berlin', desc: 'Du checkst in dein Hotel ein.' }
+      },
+      {
+        type: 'dialogue',
+        npc: { name: 'Rezeptionist', emoji: '👨‍💼' },
+        text: 'Guten Abend! Haben Sie eine <span class="vocab-highlight" data-tip="die Reservierung = Vorbestellung eines Zimmers">Reservierung</span>?'
+      },
+      {
+        type: 'choice',
+        prompt: 'Du hast eine Reservierung auf deinen Namen. Was sagst du?',
+        choices: [
+          { text: 'Ja, ich habe eine Reservierung. Auf den Namen [Name].', correct: true, feedback: 'Perfekt! Das ist die korrekte und höfliche Antwort.' },
+          { text: 'Ja, ich bin hier.', correct: false, feedback: 'Das ist zu kurz und unklar. Gib deinen Namen an!' },
+          { text: 'Ich möchte ein Zimmer.', correct: false, feedback: 'Du hast schon reserviert – gib deine Reservierung an!' },
+        ]
+      },
+      {
+        type: 'vocab',
+        title: 'Im Hotel',
+        items: [
+          { word: 'das Einzelzimmer', article: 'neutrum', hint: 'Zimmer für eine Person' },
+          { word: 'das Doppelzimmer', article: 'neutrum', hint: 'Zimmer für zwei Personen' },
+          { word: 'das Frühstück', article: 'neutrum', hint: 'erste Mahlzeit am Morgen' },
+          { word: 'der Aufzug', article: 'maskulin', hint: 'Fahrstuhl – fährt hoch und runter' },
+          { word: 'das Handtuch', article: 'neutrum', hint: 'zum Trocknen nach dem Duschen' },
+          { word: 'der Schlüssel', article: 'maskulin', hint: 'öffnet die Zimmertür' },
+        ]
+      },
+      {
+        type: 'mc',
+        question: 'Du brauchst mehr Handtücher. Was sagst du höflich?',
+        options: [
+          'Handtücher! Jetzt!',
+          'Geben Sie mir Handtücher.',
+          'Könnte ich bitte mehr Handtücher haben?',
+          'Ich möchte Handtücher kaufen.',
+        ],
+        correct: 2,
+        correctFeedback: 'Sehr höflich! „Könnte ich bitte...?" ist die höflichste Form.',
+        wrongFeedback: 'Höflichste Form: „Könnte ich bitte mehr Handtücher haben?"'
+      },
+      {
+        type: 'fill',
+        question: 'Ergänze: „Der Aufzug ist _____ der zweiten Etage." (Ort, auf)',
+        answer: 'auf',
+        hint: 'Etage → auf der ... Etage',
+        correctFeedback: 'Richtig! „auf der zweiten Etage" = im 2. Stockwerk.',
+        wrongFeedback: 'Etage: „auf der zweiten Etage" (nicht „in")'
+      },
+    ]
+  },
+
+  // ─── KAPITEL 19: Urlaub & Reisen ───
+  {
+    id: 19, title: 'Urlaub erzählen', emoji: '✈️',
+    topic: 'Perfekt (haben/sein)', xpReward: 170,
+    steps: [
+      {
+        type: 'scene',
+        illustration: { emoji: '🏖️', title: 'Zurück vom Urlaub', desc: 'Du bist vom Urlaub zurück und erzählst davon.' }
+      },
+      {
+        type: 'dialogue',
+        npc: { name: 'Kollegin Anna', emoji: '👩‍🦰' },
+        text: 'Hallo! Wie war dein <span class="vocab-highlight" data-tip="der Urlaub = freie Zeit, Reise zur Erholung">Urlaub</span>? Wo bist du <span class="vocab-highlight" data-tip="gewesen = Partizip II von „sein"; ich bin gewesen = Perfekt von sein">gewesen</span>?'
+      },
+      {
+        type: 'grammar',
+        title: 'Perfekt – Vergangenheit erzählen',
+        table: {
+          headers: ['Hilfsverb', 'Wann?', 'Beispiele'],
+          rows: [
+            ['haben', 'Bei den meisten Verben', 'essen→gegessen, kaufen→gekauft, lernen→gelernt'],
+            ['sein', 'Bewegung/Ortswechsel', 'fahren→gefahren, gehen→gegangen, fliegen→geflogen'],
+            ['sein', 'Zustandsänderung', 'aufwachen→aufgewacht, einschlafen→eingeschlafen'],
+          ]
+        },
+        tip: '<strong>Struktur:</strong> haben/sein (Position 2) + Partizip II (am SATZENDE). z.B.: „Ich habe Pizza gegessen."'
+      },
+      {
+        type: 'grammar',
+        title: 'Partizip II – Bildung',
+        table: {
+          headers: ['Verbtyp', 'Regel', 'Beispiel'],
+          rows: [
+            ['Regelmäßig', 'ge- + Stamm + -t', 'kaufen → ge-kauf-t'],
+            ['Regelmäßig', 'ge- + Stamm + -t', 'spielen → ge-spiel-t'],
+            ['Unregelmäßig', 'ge- + Stamm + -en', 'essen → ge-gess-en'],
+            ['Unregelmäßig', 'ge- + Stamm + -en', 'fahren → ge-fahr-en'],
+            ['Trennbar', 'Präfix + ge- + ..', 'einkaufen → ein-ge-kauf-t'],
+          ]
+        },
+        tip: '<strong>Unregelmäßige Verben</strong> muss man einzeln lernen! Die häufigsten: sein→gewesen, haben→gehabt, gehen→gegangen, kommen→gekommen, sehen→gesehen.'
+      },
+      {
+        type: 'mc',
+        question: '„Ich _____ nach München gefahren." (Perfekt von fahren)',
+        options: ['habe', 'bin', 'hatte', 'war'],
+        correct: 1,
+        correctFeedback: 'Richtig! fahren = Bewegung → Hilfsverb: sein. „Ich bin gefahren."',
+        wrongFeedback: 'fahren = Bewegung → Hilfsverb SEIN: „Ich BIN nach München gefahren."'
+      },
+      {
+        type: 'fill',
+        question: 'Ergänze: „Wir haben im Hotel _____ ." (schlafen → Partizip II)',
+        answer: 'geschlafen',
+        hint: 'schlafen (unregelmäßig) → ge-schlaf-en',
+        correctFeedback: 'Perfekt! „geschlafen" – unregelmäßiges Verb.',
+        wrongFeedback: 'schlafen (unregelmäßig) → geschlafen'
+      },
+      {
+        type: 'mc',
+        question: 'Anna fragt: „Hat es dir gefallen?" Antwort: Es war sehr schön!',
+        options: [
+          'Ja, es hat mir sehr gut gefallen!',
+          'Ja, es hat mir sehr gut gefällt.',
+          'Ja, es hat mich gefallen.',
+          'Ja, es war mir gefallen.',
+        ],
+        correct: 0,
+        correctFeedback: 'Wunderbar! „Es hat mir gut gefallen." – gefallen + Dativ.',
+        wrongFeedback: '„gefallen" nutzt Dativ: Es hat MIR gut gefallen.'
+      },
+    ]
+  },
+
+  // ─── KAPITEL 20: Wochenende & Aktivitäten ───
+  {
+    id: 20, title: 'Das Wochenende', emoji: '🎭',
+    topic: 'Perfekt üben / Erinnerungen', xpReward: 170,
+    steps: [
+      {
+        type: 'scene',
+        illustration: { emoji: '🎪', title: 'Montagmorgen', desc: 'Du erzählst deinen Kollegen vom Wochenende.' }
+      },
+      {
+        type: 'dialogue',
+        npc: { name: 'Kollege Stefan', emoji: '🧑‍💻' },
+        text: 'Hey! Was hast du am Wochenende <span class="vocab-highlight" data-tip="gemacht = Partizip II von machen; ich habe gemacht = Perfekt">gemacht</span>?'
+      },
+      {
+        type: 'mc',
+        question: 'Du warst am Samstag im Kino. Wie sagst du das im Perfekt?',
+        options: [
+          'Ich gehe am Samstag ins Kino.',
+          'Ich bin am Samstag ins Kino gegangen.',
+          'Ich war am Samstag ins Kino.',
+          'Ich habe Kino gegangen.',
+        ],
+        correct: 1,
+        correctFeedback: 'Richtig! gehen = Bewegung → sein + gegangen. „Ich bin ins Kino gegangen."',
+        wrongFeedback: 'gehen = Bewegung → Hilfsverb SEIN: „Ich bin ins Kino gegangen."'
+      },
+      {
+        type: 'vocab',
+        title: 'Aktivitäten am Wochenende',
+        items: [
+          { word: 'ins Kino gehen', article: '', hint: 'Kino = Ort, wo man Filme schaut' },
+          { word: 'Freunde treffen', article: '', hint: 'treffen = sich mit jemandem verabreden und sehen' },
+          { word: 'spazieren gehen', article: '', hint: 'langsam und entspannt draußen gehen' },
+          { word: 'schlafen', article: '', hint: 'am Wochenende oft: ausschlafen = lange schlafen' },
+          { word: 'zu Hause bleiben', article: '', hint: 'nicht ausgehen, zu Hause sein' },
+          { word: 'feiern', article: '', hint: 'eine Party haben, zusammen fröhlich sein' },
+        ]
+      },
+      {
+        type: 'fill',
+        question: 'Ergänze: „Am Sonntag habe ich meine Freunde _____ ." (treffen → Partizip II)',
+        answer: 'getroffen',
+        hint: 'treffen (unregelmäßig) → ge-troff-en',
+        correctFeedback: 'Super! „getroffen" – unregelmäßiges Verb.',
+        wrongFeedback: 'treffen (unregelmäßig) → getroffen'
+      },
+      {
+        type: 'mc',
+        question: 'Stefan fragt: „War es schön?" Du hattest Spaß. Was antwortest du?',
+        options: [
+          'Ja, es war sehr schön! Wir haben viel gelacht.',
+          'Ja, es wird schön sein.',
+          'Ja, es ist schön.',
+          'Ja, es hatte schön.',
+        ],
+        correct: 0,
+        correctFeedback: 'Perfekt! „war" = Vergangenheit von „sein". Und „haben gelacht" = Perfekt.',
+        wrongFeedback: 'Vergangenheit: „war" (war = sein in Vergangenheit)'
+      },
+    ]
+  },
+
+  // ─── KAPITEL 21: Erinnerungen ───
+  {
+    id: 21, title: 'Schöne Erinnerungen', emoji: '📸',
+    topic: 'war & hatte / Vergangenheit', xpReward: 170,
+    steps: [
+      {
+        type: 'scene',
+        illustration: { emoji: '🌄', title: 'Fotoalbum', desc: 'Du schaust alte Fotos mit einer Freundin an.' }
+      },
+      {
+        type: 'grammar',
+        title: 'Präteritum: war & hatte',
+        table: {
+          headers: ['Pronomen', 'war (sein)', 'hatte (haben)'],
+          rows: [
+            ['ich', 'war', 'hatte'],
+            ['du', 'warst', 'hattest'],
+            ['er/sie/es', 'war', 'hatte'],
+            ['wir', 'waren', 'hatten'],
+            ['ihr', 'wart', 'hattet'],
+            ['sie/Sie', 'waren', 'hatten'],
+          ]
+        },
+        tip: '<strong>war</strong> und <strong>hatte</strong> – diese Formen benutzt man oft in der mündlichen und schriftlichen Erzählung!'
+      },
+      {
+        type: 'dialogue',
+        npc: { name: 'Freundin Yuki', emoji: '👩‍🦱' },
+        text: 'Oh, schau mal! Das <span class="vocab-highlight" data-tip="war = Vergangenheitsform von sein">war</span> in Italien! <span class="vocab-highlight" data-tip="wir hatten = Vergangenheit von haben (wir)">Wir hatten</span> so viel Spaß!'
+      },
+      {
+        type: 'mc',
+        question: '„Das Wetter _____ wunderbar." (war/hatte)',
+        options: ['hatte', 'war', 'bin', 'haben'],
+        correct: 1,
+        correctFeedback: 'Richtig! Das Wetter war = sein (Zustand) in Vergangenheit.',
+        wrongFeedback: 'Wetter beschreiben = Zustand → sein → war. „Das Wetter WAR..."'
+      },
+      {
+        type: 'fill',
+        question: 'Ergänze: „Wir _____ eine tolle Zeit." (haben in Vergangenheit, wir)',
+        answer: 'hatten',
+        hint: 'haben → Vergangenheit → wir h_____n',
+        correctFeedback: 'Richtig! „wir hatten" – Vergangenheit von „haben".',
+        wrongFeedback: 'haben → Vergangenheit: wir hatten'
+      },
+      {
+        type: 'mc',
+        question: 'Yuki fragt: „Warst du schon einmal in Japan?" Du warst noch nicht dort. Was sagst du?',
+        options: [
+          'Ja, ich war schon in Japan.',
+          'Nein, ich war noch nicht in Japan. Aber ich möchte gerne!',
+          'Nein, ich war Japan.',
+          'Ja, ich bin in Japan.',
+        ],
+        correct: 1,
+        correctFeedback: 'Super! „noch nicht" = bis jetzt nicht. Und du drückst deinen Wunsch aus!',
+        wrongFeedback: '„noch nicht" = bisher nicht. „Nein, ich war noch nicht in Japan."'
+      },
+    ]
+  },
+
+  // ─── KAPITEL 22: Kleidung & Einkaufen ───
+  {
+    id: 22, title: 'Kleidung kaufen', emoji: '👗',
+    topic: 'Kleidung / Dativ', xpReward: 180,
+    steps: [
+      {
+        type: 'scene',
+        illustration: { emoji: '🛍️', title: 'Bekleidungsgeschäft', desc: 'Du kaufst neue Kleidung für den Winter.' }
+      },
+      {
+        type: 'dialogue',
+        npc: { name: 'Verkäuferin', emoji: '👩‍🦰' },
+        text: 'Hallo! Kann ich Ihnen helfen? Suchen Sie etwas Bestimmtes?'
+      },
+      {
+        type: 'vocab',
+        title: 'Kleidungsstücke',
+        items: [
+          { word: 'der Mantel', article: 'maskulin', hint: 'langer warmer Winterüberzieher' },
+          { word: 'die Hose', article: 'feminin', hint: 'Kleidungsstück für die Beine' },
+          { word: 'das Hemd', article: 'neutrum', hint: 'formelles Oberteil mit Kragen und Knöpfen' },
+          { word: 'der Schuh', article: 'maskulin', hint: 'Fußbekleidung, man trägt ihn am Fuß' },
+          { word: 'die Jacke', article: 'feminin', hint: 'kurzer Mantel, für draußen' },
+          { word: 'das Kleid', article: 'neutrum', hint: 'Frauenkleidungsstück, oben und unten verbunden' },
+        ]
+      },
+      {
+        type: 'grammar',
+        title: 'Dativ – indirektes Objekt',
+        table: {
+          headers: ['Genus', 'Nominativ', 'Dativ'],
+          rows: [
+            ['Maskulin', 'der / ein', 'dem / einem'],
+            ['Feminin', 'die / eine', 'der / einer'],
+            ['Neutrum', 'das / ein', 'dem / einem'],
+            ['Plural', 'die', 'den + n'],
+          ]
+        },
+        tip: '<strong>Typische Dativ-Verben:</strong> geben (geben + Dat), schenken, helfen, gefallen, gehören. z.B.: „Ich gebe DIR das Buch."'
+      },
+      {
+        type: 'mc',
+        question: '„Der Mantel gefällt _____ sehr." (mir / mich) – Dativ nach „gefallen"',
+        options: ['mich', 'mir', 'ich', 'mein'],
+        correct: 1,
+        correctFeedback: 'Richtig! gefallen + Dativ: mir (ich→mir), dir, ihm, ihr...',
+        wrongFeedback: 'gefallen + Dativ: ich → mir. „Der Mantel gefällt MIR."'
+      },
+      {
+        type: 'fill',
+        question: 'Ergänze: „Ich schenke _____ Freundin eine Jacke." (mein, feminin, Dativ)',
+        answer: 'meiner',
+        hint: 'mein + feminin Dativ = mein-er',
+        correctFeedback: 'Perfekt! Dativ feminin: mein → meiner.',
+        wrongFeedback: 'Dativ feminin: mein + er → meiner. „Ich schenke meiner Freundin..."'
+      },
+    ]
+  },
+
+  // ─── KAPITEL 23: Geschenke & Feiern ───
+  {
+    id: 23, title: 'Feste & Geschenke', emoji: '🎁',
+    topic: 'Dativ-Pronomen / sollen', xpReward: 180,
+    steps: [
+      {
+        type: 'scene',
+        illustration: { emoji: '🎂', title: 'Geburtstag', desc: 'Heute ist der Geburtstag deiner Freundin Maria.' }
+      },
+      {
+        type: 'dialogue',
+        npc: { name: 'Jonas', emoji: '🧑‍🦱' },
+        text: 'Was sollen wir <span class="vocab-highlight" data-tip="schenken = jemanden ein Geschenk geben">Maria schenken</span>? Hast du eine Idee?'
+      },
+      {
+        type: 'grammar',
+        title: 'Dativ-Personalpronomen',
+        table: {
+          headers: ['Nominativ', 'Akkusativ', 'Dativ'],
+          rows: [
+            ['ich', 'mich', 'mir'],
+            ['du', 'dich', 'dir'],
+            ['er', 'ihn', 'ihm'],
+            ['sie (f.)', 'sie', 'ihr'],
+            ['es', 'es', 'ihm'],
+            ['wir', 'uns', 'uns'],
+            ['ihr', 'euch', 'euch'],
+            ['sie/Sie', 'sie/Sie', 'ihnen/Ihnen'],
+          ]
+        },
+        tip: '<strong>Merke:</strong> „Ich gebe IHR (= Maria) ein Geschenk." → ihr = Dativ, feminin.'
+      },
+      {
+        type: 'mc',
+        question: '„Ich gebe _____ ein Buch." (du → Dativ)',
+        options: ['dich', 'dir', 'du', 'dein'],
+        correct: 1,
+        correctFeedback: 'Richtig! du → dir (Dativ). „Ich gebe dir ein Buch."',
+        wrongFeedback: 'du → Dativ: dir. „Ich gebe DIR ein Buch."'
+      },
+      {
+        type: 'grammar',
+        title: 'Modalverb: sollen (Auftrag / Erwartung)',
+        table: {
+          headers: ['Pronomen', 'sollen'],
+          rows: [
+            ['ich', 'soll'],
+            ['du', 'sollst'],
+            ['er/sie/es', 'soll'],
+            ['wir', 'sollen'],
+            ['ihr', 'sollt'],
+            ['sie/Sie', 'sollen'],
+          ]
+        },
+        tip: '<strong>sollen</strong> = jemand anderes erwartet etwas von dir. z.B.: „Du sollst pünktlich sein." (= jemand sagt, du musst pünktlich sein)'
+      },
+      {
+        type: 'fill',
+        question: 'Ergänze: „Was _____ ich ihr schenken?" (sollen, ich)',
+        answer: 'soll',
+        hint: 'sollen → ich s___',
+        correctFeedback: 'Richtig! „Was soll ich ihr schenken?"',
+        wrongFeedback: 'sollen → ich soll'
+      },
+      {
+        type: 'vocab',
+        title: 'Glückwünsche & Feste',
+        items: [
+          { word: 'Herzlichen Glückwunsch!', article: '', hint: 'sagt man zum Geburtstag oder Jubiläum' },
+          { word: 'Alles Gute!', article: '', hint: 'allgemeiner guter Wunsch' },
+          { word: 'Frohe Weihnachten!', article: '', hint: 'Wunsch an Weihnachten (25. Dezember)' },
+          { word: 'Ein gutes neues Jahr!', article: '', hint: 'Wunsch am 1. Januar' },
+          { word: 'Gute Besserung!', article: '', hint: 'sagt man, wenn jemand krank ist' },
+          { word: 'Viel Erfolg!', article: '', hint: 'sagt man vor einer Prüfung oder wichtigen Aufgabe' },
+        ]
+      },
+    ]
+  },
+
+  // ─── KAPITEL 24: Wetter & Jahreszeiten ───
+  {
+    id: 24, title: 'Wetter & Jahreszeiten', emoji: '🌦️',
+    topic: 'Wetter / A1 Abschluss', xpReward: 200,
+    steps: [
+      {
+        type: 'scene',
+        illustration: { emoji: '🎓', title: 'A1 Abschluss!', desc: 'Das letzte Kapitel deines A1-Abenteuers!' }
+      },
+      {
+        type: 'dialogue',
+        npc: { name: 'Maria', emoji: '👩' },
+        text: 'Wow, du hast so viel Deutsch gelernt! Wie ist das Wetter heute bei dir?'
+      },
+      {
+        type: 'vocab',
+        title: 'Wetter & Jahreszeiten',
+        items: [
+          { word: 'der Frühling', article: 'maskulin', hint: 'Jahreszeit nach Winter: Blumen blühen, warm' },
+          { word: 'der Sommer', article: 'maskulin', hint: 'wärmste Jahreszeit: Sonne, heiß' },
+          { word: 'der Herbst', article: 'maskulin', hint: 'Jahreszeit nach Sommer: Blätter fallen' },
+          { word: 'der Winter', article: 'maskulin', hint: 'kälteste Jahreszeit: Schnee, kalt' },
+          { word: 'Es regnet.', article: '', hint: 'Regen fällt vom Himmel' },
+          { word: 'Es schneit.', article: '', hint: 'Schnee fällt vom Himmel' },
+        ]
+      },
+      {
+        type: 'grammar',
+        title: 'Wetter beschreiben',
+        table: {
+          headers: ['Ausdruck', 'Bedeutung'],
+          rows: [
+            ['Es ist sonnig.', 'Die Sonne scheint.'],
+            ['Es ist bewölkt.', 'Wolken am Himmel.'],
+            ['Es ist kalt/warm/heiß.', 'Temperatur'],
+            ['Es regnet.', 'Regen fällt.'],
+            ['Es schneit.', 'Schnee fällt.'],
+            ['Es ist windig.', 'Der Wind bläst.'],
+          ]
+        },
+        tip: '<strong>Jahreszeiten:</strong> im Frühling / im Sommer / im Herbst / im Winter (immer mit „im"!)'
+      },
+      {
+        type: 'mc',
+        question: 'Wie sagt man „Es ist sehr kalt und es schneit" auf Deutsch?',
+        options: [
+          'Das Wetter ist Schnee und kalt.',
+          'Es ist sehr kalt und es schneit.',
+          'Der Winter schneit kalt.',
+          'Ich bin kalt und Schnee.',
+        ],
+        correct: 1,
+        correctFeedback: 'Perfekt! „Es ist kalt und es schneit." – klassische Wetterbeschreibung.',
+        wrongFeedback: 'Wetter: „Es ist kalt." und „Es schneit." – mit „es" als Subjekt.'
+      },
+      {
+        type: 'fill',
+        question: 'Ergänze: „_____ Sommer ist es in Deutschland oft sehr warm." (Jahreszeit)',
+        answer: 'Im',
+        hint: 'Jahreszeiten: im Frühling, ___ Sommer, im Herbst, im Winter',
+        correctFeedback: 'Richtig! Vor Jahreszeiten → „im": im Sommer.',
+        wrongFeedback: '„im Sommer" – Jahreszeiten + im: im Frühling, im Sommer, im Herbst, im Winter'
+      },
+      {
+        type: 'mc',
+        question: 'Du hast alle 24 Kapitel abgeschlossen! Was passt als Abschluss?',
+        options: [
+          'Ich habe Deutsch gelernt und ich spreche jetzt A1-Niveau!',
+          'Ich lerne morgen Deutsch.',
+          'Deutsch ist schwer, ich gebe auf.',
+          'Ich bin Deutsch.',
+        ],
+        correct: 0,
+        correctFeedback: '🎉 HERZLICHEN GLÜCKWUNSCH! Du hast das A1-Level abgeschlossen! Du hast wirklich viel gelernt!',
+        wrongFeedback: 'Sei stolz auf dich! Die richtige Aussage: „Ich habe Deutsch gelernt!"'
+      },
+    ]
+  },
+];
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+function startGame() {
+  const name = document.getElementById('player-name-input').value.trim();
+  GS.playerName = name || 'Spieler';
+  showScreen('chapters');
+  renderChapters();
+  updateStatsDisplay();
+}
+
+function goToChapters() {
+  showScreen('chapters');
+  renderChapters();
+  updateStatsDisplay();
+}
+
+function updateStatsDisplay() {
+  document.getElementById('total-xp-display').textContent = GS.totalXP;
+  const level = GS.totalXP < 300 ? 'A1.1' : GS.totalXP < 700 ? 'A1.2' : GS.totalXP < 1200 ? 'A1.3' : 'A1+';
+  document.getElementById('level-display').textContent = level;
+  const pct = Math.round((GS.completedChapters.length / CHAPTERS.length) * 100);
+  document.getElementById('progress-pct').textContent = pct;
+  document.getElementById('overall-bar').style.width = pct + '%';
+}
+
+function renderChapters() {
+  const grid = document.getElementById('chapters-grid');
+  grid.innerHTML = '';
+  CHAPTERS.forEach((ch, i) => {
+    const completed = GS.completedChapters.includes(ch.id);
+    const unlocked = i === 0 || GS.completedChapters.includes(CHAPTERS[i-1].id);
+    const div = document.createElement('div');
+    div.className = 'chapter-card ' + (completed ? 'completed' : unlocked ? 'unlocked' : 'locked');
+    div.innerHTML = `
+      <span class="ch-emoji">${ch.emoji}</span>
+      <div class="ch-num">Kapitel ${ch.id}</div>
+      <div class="ch-title">${ch.title}</div>
+      <div class="ch-topic">${ch.topic}</div>
+      <span class="ch-badge">${completed ? '✅' : unlocked ? '▶' : '🔒'}</span>
+    `;
+    if (unlocked) {
+      div.onclick = () => startChapter(i);
+    }
+    grid.appendChild(div);
+  });
+}
+
+// ============================================================
+// CHAPTER START
+// ============================================================
+function startChapter(idx) {
+  GS.currentChapter = idx;
+  GS.currentStep = 0;
+  GS.hearts = 3;
+  GS.chapterXP = 0;
+  const ch = CHAPTERS[idx];
+  document.getElementById('current-ch-label').textContent = `Kapitel ${ch.id}: ${ch.title}`;
+  document.getElementById('game-xp').textContent = GS.totalXP;
+  renderHearts();
+  showScreen('game');
+  renderStep();
+}
+
+function renderHearts() {
+  const h = document.getElementById('hearts-display');
+  h.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    h.innerHTML += `<span>${i < GS.hearts ? '❤️' : '🖤'}</span>`;
+  }
+}
+
+// ============================================================
+// STEP RENDERER
+// ============================================================
+function renderStep() {
+  const ch = CHAPTERS[GS.currentChapter];
+  const step = ch.steps[GS.currentStep];
+  const total = ch.steps.length;
+  const pct = Math.round(((GS.currentStep) / total) * 100);
+  document.getElementById('step-bar').style.width = pct + '%';
+  document.getElementById('step-label').textContent = `Schritt ${GS.currentStep + 1} von ${total}`;
+
+  const area = document.getElementById('scene-area');
+  area.innerHTML = '';
+
+  if (step.type === 'scene') renderScene(area, step);
+  else if (step.type === 'dialogue') renderDialogue(area, step);
+  else if (step.type === 'choice') renderChoice(area, step);
+  else if (step.type === 'grammar') renderGrammar(area, step);
+  else if (step.type === 'mc') renderMC(area, step);
+  else if (step.type === 'fill') renderFill(area, step);
+  else if (step.type === 'vocab') renderVocab(area, step);
+}
+
+function nextStep() {
+  const ch = CHAPTERS[GS.currentChapter];
+  GS.currentStep++;
+  if (GS.currentStep >= ch.steps.length) {
+    completeChapter();
+  } else {
+    renderStep();
+  }
+}
+
+// ============================================================
+// STEP TYPES
+// ============================================================
+function renderScene(area, step) {
+  const il = step.illustration;
+  area.innerHTML = `
+    <div class="scene-illustration">
+      <span class="big-emoji">${il.emoji}</span>
+      <h3>${il.title}</h3>
+      <p>${il.desc}</p>
+    </div>
+    <button class="btn-continue" onclick="nextStep()">Weiter →</button>
+  `;
+}
+
+function renderDialogue(area, step) {
+  area.innerHTML = `
+    <div class="dialogue-scene">
+      <div class="npc-row">
+        <div class="npc-avatar">${step.npc.emoji}</div>
+        <div class="bubble">
+          <div class="npc-name">${step.npc.name}</div>
+          ${step.text}
+        </div>
+      </div>
+    </div>
+    <button class="btn-continue" style="margin-top:20px" onclick="nextStep()">Weiter →</button>
+  `;
+  // Vocab tooltips
+  area.querySelectorAll('.vocab-highlight').forEach(el => {
+    el.addEventListener('click', function() {
+      let tip = this.nextElementSibling;
+      if (!tip || !tip.classList.contains('vocab-tooltip')) {
+        const t = document.createElement('div');
+        t.className = 'vocab-tooltip show';
+        t.textContent = this.getAttribute('data-tip');
+        this.parentNode.insertBefore(t, this.nextSibling);
+      } else {
+        tip.classList.toggle('show');
+      }
+    });
+  });
+}
+
+function renderChoice(area, step) {
+  area.innerHTML = `
+    <div class="narration">${step.prompt}</div>
+    <div class="choice-options" id="choices"></div>
+    <div class="feedback-box" id="fb"></div>
+  `;
+  const cont = document.getElementById('choices');
+  step.choices.forEach((c, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = c.text;
+    btn.onclick = () => {
+      cont.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+      const fb = document.getElementById('fb');
+      fb.className = 'feedback-box show ' + (c.correct ? 'correct' : 'wrong');
+      fb.innerHTML = `<span class="fb-icon">${c.correct ? '✅' : '❌'}</span><span>${c.feedback}</span>`;
+      if (c.correct) {
+        addXP(20);
+        setTimeout(() => nextStep(), 1600);
+      } else {
+        loseHeart();
+        setTimeout(() => {
+          fb.className = 'feedback-box';
+          cont.querySelectorAll('.choice-btn').forEach(b => b.disabled = false);
+        }, 1800);
+      }
+    };
+    cont.appendChild(btn);
+  });
+}
+
+function renderGrammar(area, step) {
+  let rows = step.table.rows.map(r =>
+    `<tr>${r.map((c, i) => i === 0 ? `<td class="highlight">${c}</td>` : `<td>${c}</td>`).join('')}</tr>`
+  ).join('');
+  let heads = step.table.headers.map(h => `<th>${h}</th>`).join('');
+  area.innerHTML = `
+    <div class="grammar-card">
+      <h3>📘 ${step.title}</h3>
+      <table class="grammar-table">
+        <thead><tr>${heads}</tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div class="grammar-tip">💡 ${step.tip}</div>
+    </div>
+    <button class="btn-continue" style="margin-top:18px" onclick="nextStep()">Verstanden ✓</button>
+  `;
+}
+
+function renderMC(area, step) {
+  area.innerHTML = `
+    <div class="exercise-card">
+      <div class="ex-type">🎯 Aufgabe – Wähle die richtige Antwort</div>
+      <div class="ex-question">${step.question}</div>
+      <div class="mc-options" id="mc-opts"></div>
+      <div class="feedback-box" id="fb"></div>
+    </div>
+  `;
+  const opts = document.getElementById('mc-opts');
+  step.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'mc-option';
+    btn.textContent = opt;
+    btn.onclick = () => checkMC(i, step, btn);
+    opts.appendChild(btn);
+  });
+}
+
+function checkMC(idx, step, btn) {
+  document.querySelectorAll('.mc-option').forEach(b => b.disabled = true);
+  const correct = idx === step.correct;
+  btn.classList.add(correct ? 'correct' : 'wrong');
+  if (!correct) {
+    document.querySelectorAll('.mc-option')[step.correct].classList.add('correct');
+    loseHeart();
+  }
+  const fb = document.getElementById('fb');
+  fb.className = 'feedback-box show ' + (correct ? 'correct' : 'wrong');
+  fb.innerHTML = `<span class="fb-icon">${correct ? '✅' : '❌'}</span><span>${correct ? step.correctFeedback : step.wrongFeedback}</span>`;
+  if (correct) addXP(25);
+
+  // Add continue button
+  const cont = document.createElement('button');
+  cont.className = 'btn-continue';
+  cont.style.marginTop = '14px';
+  cont.textContent = 'Weiter →';
+  cont.onclick = nextStep;
+  fb.after(cont);
+}
+
+function renderFill(area, step) {
+  area.innerHTML = `
+    <div class="exercise-card">
+      <div class="ex-type">✍️ Aufgabe – Ergänze die Lücke</div>
+      <div class="ex-question">${step.question}</div>
+      <div class="fill-input-wrap">
+        <input class="fill-input" id="fill-in" placeholder="Antwort eingeben..." autocomplete="off" />
+        <button class="btn-check" onclick="checkFill()">Prüfen</button>
+      </div>
+      <div class="grammar-tip" style="margin-top:10px">💡 Tipp: ${step.hint}</div>
+      <div class="feedback-box" id="fb"></div>
+    </div>
+  `;
+  document.getElementById('fill-in').addEventListener('keydown', e => {
+    if (e.key === 'Enter') checkFill();
+  });
+
+  window._fillStep = step;
+}
+
+function checkFill() {
+  const step = window._fillStep;
+  const input = document.getElementById('fill-in');
+  const val = input.value.trim().toLowerCase();
+  const correct = val === step.answer.toLowerCase();
+
+  input.classList.add(correct ? 'correct' : 'wrong');
+  input.disabled = true;
+  document.querySelector('.btn-check').disabled = true;
+
+  const fb = document.getElementById('fb');
+  fb.className = 'feedback-box show ' + (correct ? 'correct' : 'wrong');
+  fb.innerHTML = `<span class="fb-icon">${correct ? '✅' : '❌'}</span><span>${correct ? step.correctFeedback : step.wrongFeedback}</span>`;
+  if (correct) {
+    addXP(25);
+  } else {
+    loseHeart();
+    // Show answer
+    const ans = document.createElement('div');
+    ans.style.cssText = 'margin-top:8px;font-size:0.85rem;color:var(--text-muted);font-weight:700;';
+    ans.innerHTML = `Richtige Antwort: <span style="color:var(--green)">${step.answer}</span>`;
+    fb.appendChild(ans);
+  }
+
+  const cont = document.createElement('button');
+  cont.className = 'btn-continue';
+  cont.style.marginTop = '14px';
+  cont.textContent = 'Weiter →';
+  cont.onclick = nextStep;
+  fb.after(cont);
+}
+
+function renderVocab(area, step) {
+  area.innerHTML = `
+    <div class="section-title">📖 ${step.title}</div>
+    <div class="vocab-list" id="vlist"></div>
+    <button class="btn-continue" style="margin-top:18px" onclick="nextStep()">Weiter →</button>
+  `;
+  const list = document.getElementById('vlist');
+  step.items.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'vocab-item';
+    div.innerHTML = `
+      <div class="article">${item.article}</div>
+      <div class="word">${item.word}</div>
+      <div class="hint">${item.hint}</div>
+    `;
+    div.onclick = () => div.classList.toggle('flipped');
+    list.appendChild(div);
+  });
+}
+
+// ============================================================
+// XP & HEARTS
+// ============================================================
+function addXP(amount) {
+  GS.totalXP += amount;
+  GS.chapterXP += amount;
+  document.getElementById('game-xp').textContent = GS.totalXP;
+  showXPPop(amount);
+}
+
+function showXPPop(amount) {
+  const el = document.createElement('div');
+  el.className = 'xp-pop';
+  el.textContent = '+' + amount + ' XP';
+  el.style.cssText = `top:${60 + Math.random() * 40}px;right:${20 + Math.random() * 60}px;`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1300);
+}
+
+function loseHeart() {
+  GS.hearts = Math.max(0, GS.hearts - 1);
+  renderHearts();
+}
+
+// ============================================================
+// COMPLETE
+// ============================================================
+function completeChapter() {
+  const ch = CHAPTERS[GS.currentChapter];
+  if (!GS.completedChapters.includes(ch.id)) {
+    GS.completedChapters.push(ch.id);
+    GS.totalXP += ch.xpReward;
+    GS.chapterXP += ch.xpReward;
+  }
+  saveProgress();
+
+  const stars = GS.hearts === 3 ? '⭐⭐⭐' : GS.hearts === 2 ? '⭐⭐' : '⭐';
+  const subtitles = ['Ausgezeichnet!', 'Super gemacht!', 'Fantastisch!', 'Sehr gut!', 'Toll!', 'Wunderbar!'];
+  document.getElementById('complete-subtitle').textContent = subtitles[Math.floor(Math.random() * subtitles.length)] + ' Kapitel ' + ch.id + ' abgeschlossen!';
+  document.getElementById('complete-stars').textContent = stars;
+  document.getElementById('complete-xp').textContent = '+' + GS.chapterXP;
+
+  const nextIdx = GS.currentChapter + 1;
+  const nextBtn = document.getElementById('btn-next-ch');
+  if (nextIdx < CHAPTERS.length) {
+    nextBtn.style.display = 'block';
+    nextBtn.textContent = `Kapitel ${CHAPTERS[nextIdx].id}: ${CHAPTERS[nextIdx].title} →`;
+  } else {
+    nextBtn.style.display = 'none';
+  }
+
+  showScreen('complete');
+  showKonfetti();
+}
+
+function goToNextChapter() {
+  const nextIdx = GS.currentChapter + 1;
+  if (nextIdx < CHAPTERS.length) {
+    startChapter(nextIdx);
+  }
+}
+
+// ============================================================
+// CONFETTI
+// ============================================================
+function showKonfetti() {
+  const wrap = document.getElementById('konfetti-wrap');
+  wrap.innerHTML = '';
+  const colors = ['#f5c842','#2563eb','#16a34a','#dc2626','#7c3aed','#ea580c','#fff'];
+  for (let i = 0; i < 60; i++) {
+    const p = document.createElement('div');
+    p.className = 'konfetti-piece';
+    p.style.cssText = `
+      left:${Math.random() * 100}%;
+      background:${colors[Math.floor(Math.random() * colors.length)]};
+      animation-delay:${Math.random() * 1.5}s;
+      animation-duration:${1.5 + Math.random() * 1.5}s;
+    `;
+    wrap.appendChild(p);
+  }
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg, cls) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + (cls || '');
+  setTimeout(() => t.className = 'toast', 2400);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.getElementById('player-name-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') startGame();
+});
+
+// Auto-load if saved data
+window.onload = () => {
+  if (GS.completedChapters.length > 0) {
+    const inp = document.getElementById('player-name-input');
+    inp.value = localStorage.getItem('da_name') || '';
+  }
+};
+
+document.getElementById('player-name-input').addEventListener('input', e => {
+  localStorage.setItem('da_name', e.target.value);
+});
+</script>
+</body>
+</html>
